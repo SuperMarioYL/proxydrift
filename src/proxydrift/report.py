@@ -613,7 +613,7 @@ def _chart_png_base64(
                 )
                 ax_proxy.text(
                     center,
-                    0.97,
+                    0.98,
                     f"flag {index}",
                     transform=ax_proxy.get_xaxis_transform(),
                     ha="center",
@@ -635,13 +635,22 @@ def _chart_png_base64(
                     transform=ax_proxy.get_xaxis_transform(),
                     label="coverage gap (outcome missing)",
                 )
+            # Leave headroom above the plotted lines so the flag labels in
+            # the band never sit on top of the data.  The legend moves out
+            # of the plot area entirely (below the axes), where it cannot
+            # collide with the lines or the flag annotation.
+            for axis in (ax_proxy, ax_outcome):
+                low, high = axis.get_ylim()
+                axis.set_ylim(low, high + (high - low) * 0.14)
             _style_chart_axes(ax_proxy, ax_outcome, aligned.lag_days)
             handles, labels = ax_proxy.get_legend_handles_labels()
             twin_handles, twin_labels = ax_outcome.get_legend_handles_labels()
             ax_proxy.legend(
                 handles + twin_handles,
                 labels + twin_labels,
-                loc="upper left",
+                loc="upper center",
+                bbox_to_anchor=(0.5, -0.22),
+                ncol=4,
                 fontsize=8,
                 frameon=False,
             )

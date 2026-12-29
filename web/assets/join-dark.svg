@@ -62,5 +62,5 @@
 <path d="M 513 128 L 513 214" fill="none" stroke="#d5e656" stroke-width="2" opacity="0.45"/>
 <path d="M 513 128 L 513 214" fill="none" stroke="#d5e656" stroke-width="2" opacity="0.95" class="flow" stroke-dasharray="3 9"/>
 <text x="70" y="312" font-family="monospace" font-size="14" fill="#afb9a8">no interpolation — gaps stay gaps</text>
-<text x="70" y="340" font-family="monospace" font-size="14" fill="#afb9a8">代理决策流（上） · 结果流后移 lag 对齐（下）</text>
+<text x="70" y="340" font-family="monospace" font-size="14" fill="#afb9a8">proxy decisions (top) · outcome shifted by lag (bottom)</text>
 </svg>
