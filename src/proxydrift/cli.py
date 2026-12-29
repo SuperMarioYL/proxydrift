@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 import webbrowser
 from collections.abc import Sequence
@@ -40,7 +41,13 @@ from .divergence import (
     DivergenceFlag,
     detect_divergence,
 )
-from .llm_review import LLMReviewError, review_flags
+from .llm_review import (
+    LLMReviewError,
+    ProviderConfig,
+    chat_completions_url,
+    resolve_provider,
+    review_flags,
+)
 from .report import (
     DEFAULT_OUTCOME_LABEL,
     DEFAULT_PROXY_LABEL,
@@ -228,6 +235,19 @@ def _add_report_options(parser: argparse.ArgumentParser) -> None:
 
 
 def _cmd_audit(args: argparse.Namespace) -> int:
+    if not args.no_report:
+        aliased_input = _report_aliases_input(
+            args.report, (args.proxy_csv, args.outcome_csv)
+        )
+        if aliased_input is not None:
+            print(
+                f"错误 error: --report {args.report} 指向输入 CSV {aliased_input}，"
+                "拒绝覆盖源数据流，请换一个输出路径 / --report aliases input CSV "
+                f"{aliased_input}; refusing to overwrite the source stream, "
+                "choose another output path",
+                file=sys.stderr,
+            )
+            return EXIT_ERROR
     try:
         proxy = load_proxy_stream(args.proxy_csv)
         outcome = load_outcome_stream(args.outcome_csv)
@@ -309,21 +329,33 @@ def _run_flow(
         notes.append(
             "审计叙事 narrative: skipped — --no-llm / disabled by --no-llm"
         )
+    elif args.no_report:
+        notes.append(
+            "审计叙事 narrative: skipped — --no-report 不生成 HTML 报告，"
+            "叙事随报告一起省略 / omitted with the HTML report (--no-report)"
+        )
     else:
         try:
-            review = review_flags(aligned, flags)
+            resolved = resolve_provider()
         except LLMReviewError as exc:
             notes.append(f"审计叙事 narrative: skipped — {exc}")
         else:
-            if review is None:
+            if resolved is None:
                 notes.append(
                     "审计叙事 narrative: skipped — 未设置 ZHIPU_API_KEY / "
                     "DEEPSEEK_API_KEY，统计审计独立成立 / no API key set; "
                     "the statistical audit stands alone"
                 )
             else:
-                narrative = review.narrative
-                narrative_source = review.source
+                provider, _ = resolved
+                print(_egress_notice(provider))
+                try:
+                    review = review_flags(aligned, flags)
+                except LLMReviewError as exc:
+                    notes.append(f"审计叙事 narrative: skipped — {exc}")
+                else:
+                    narrative = review.narrative
+                    narrative_source = review.source
 
     report_path = None
     if not args.no_report:
@@ -362,6 +394,41 @@ def _run_flow(
         if args.open:
             webbrowser.open(report_path.resolve().as_uri())
     return flags
+
+
+def _report_aliases_input(
+    report_path: Path, input_paths: Sequence[str]
+) -> str | None:
+    """Return the input path that ``report_path`` resolves to, if any.
+
+    Compares resolved real paths (covering symlinks and relative aliases)
+    and falls back to ``os.path.samefile`` for existing paths.
+    """
+    for input_path in input_paths:
+        if _same_file(report_path, Path(input_path)):
+            return input_path
+    return None
+
+
+def _same_file(first: Path, second: Path) -> bool:
+    if os.path.realpath(first) == os.path.realpath(second):
+        return True
+    try:
+        return first.exists() and second.exists() and os.path.samefile(first, second)
+    except OSError:
+        return False
+
+
+def _egress_notice(provider: ProviderConfig) -> str:
+    """Bilingual notice printed before the audit summary leaves the machine."""
+    url = chat_completions_url(provider)
+    return (
+        f"外部请求 external request: 审计摘要将发送到 {provider.label}（{url}）——"
+        "已对齐决策日与缺口数、旗标窗口日期、趋势与相关系数、嫌疑动作 ID 会离开本机 / "
+        "audit summary data (joined/gap day counts, flagged-window dates, trends, "
+        f"correlation, suspect action IDs) is sent off-machine to {provider.label} "
+        f"at {url}"
+    )
 
 
 def _unmeasurable_message(aligned: AlignedStreams, lag: int, window: int) -> str:

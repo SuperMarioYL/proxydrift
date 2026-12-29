@@ -43,6 +43,7 @@ __all__ = [
     "ReviewResult",
     "ProviderConfig",
     "resolve_provider",
+    "chat_completions_url",
     "request_narrative",
     "review_flags",
 ]
@@ -92,6 +93,11 @@ class ReviewResult:
 
     narrative: str
     source: str  # e.g. "GLM glm-4.6"
+
+
+def chat_completions_url(provider: ProviderConfig) -> str:
+    """The one endpoint this provider will receive the audit summary on."""
+    return provider.base_url.rstrip("/") + "/chat/completions"
 
 
 def resolve_provider(
@@ -160,7 +166,7 @@ def request_narrative(
 
     import httpx  # deferred: a terminal-only audit never imports it
 
-    url = provider.base_url.rstrip("/") + "/chat/completions"
+    url = chat_completions_url(provider)
     try:
         response = httpx.post(
             url,

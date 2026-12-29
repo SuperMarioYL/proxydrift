@@ -179,7 +179,7 @@ proxydrift [--version] [--show-template] {audit,demo}
 | `--corr-threshold` | `-0.3` | 窗口相关系数上限 |
 | `--max-suspects` | `3` | 每条旗标列出的嫌疑动作数 |
 | `--report PATH` | `report.html` | HTML 报告路径 |
-| `--no-report` | — | 只出终端审计，不写 HTML |
+| `--no-report` | — | 只出终端审计，不写 HTML（叙事随报告一起省略） |
 | `--no-llm` | — | 跳过审计叙事（即使已设置 key） |
 | `--proxy-label` / `--outcome-label` | `proxy` / `outcome (lag-aligned)` | 报告中两条流的名称 |
 | `--title` | `ProxyDrift 背离审计报告` | 报告标题 |
@@ -227,7 +227,7 @@ v0.1 明确不做的（也是刻意冻结的）：
 
 <h2 id="pricing"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLWNyZWRpdC1jYXJkIgo+CiAgPHBhdGggc3Ryb2tlPSJub25lIiBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTMgNW0wIDNhMyAzIDAgMCAxIDMgLTNoMTJhMyAzIDAgMCAxIDMgM3Y4YTMgMyAwIDAgMSAtMyAzaC0xMmEzIDMgMCAwIDEgLTMgLTN6IiAvPgogIDxwYXRoIGQ9Ik0zIDEwbDE4IDAiIC8+CiAgPHBhdGggZD0iTTcgMTVsLjAxIDAiIC8+CiAgPHBhdGggZD0iTTExIDE1bDIgMCIgLz4KPC9zdmc+" width="22" alt="" /> 付费与托管版 / Pricing</h2>
 
-**自托管 CLI 永久免费、MIT 开源**——审计引擎、报告、demo 全部在本地跑完，数据不出你的机器。
+**自托管 CLI 永久免费、MIT 开源**——审计引擎、报告、demo 全部在本地跑完；未设置任何模型 key 时数据不出你的机器；一旦启用 GLM/DeepSeek 叙事，已亮旗窗口摘要（窗口日期、趋势与相关系数、嫌疑动作 ID）会发送到所配置提供方的 API 端点，终端也会在请求前打印明确的外部发送提示。
 
 **托管版（内测候补中）**，为不想自己搭定时任务的增长团队准备：
 
@@ -245,7 +245,7 @@ v0.1 明确不做的（也是刻意冻结的）：
 
 <h2 id="roadmap"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLXJvdXRlIgo+CiAgPHBhdGggc3Ryb2tlPSJub25lIiBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTMgMTlhMiAyIDAgMSAwIDQgMGEyIDIgMCAwIDAgLTQgMCIgLz4KICA8cGF0aCBkPSJNMTkgN2EyIDIgMCAxIDAgMCAtNGEyIDIgMCAwIDAgMCA0eiIgLz4KICA8cGF0aCBkPSJNMTEgMTloNS41YTMuNSAzLjUgMCAwIDAgMCAtN2gtOGEzLjUgMy41IDAgMCAxIDAgLTdoNC41IiAvPgo8L3N2Zz4=" width="22" alt="" /> 路线图 / Roadmap</h2>
 
-**v0.4.0（当前）** 已交付：旗标可信度与写入安全修正——① 相邻/重叠的合格窗口只在合并后的区间仍满足三条件谓词时合并，否则各自带着自己的统计量报出，不再产出自身就违反谓词的「背离旗标」；② `--corr-threshold` 按 Pearson 取值域拒绝 `<= -1` 或 `> 1`（保留 `(-1, 1]`，含默认 `-0.3`），CLI 退出 2；③ 过大 `--lag` 与接近 `date.max` 的日期溢出转为双语输入错误、退出 2，不再以 `OverflowError` 裸崩；④ 报告写入改为临时文件 + `fsync` + 原子替换，写入失败保留旧报告，成功文件权限恢复 `0644`；⑤ 终端摘要在未扫描到任何窗口时与 HTML 报告一致地说「没有扫描到任何窗口」，不再误报「未亮旗」。版本面、双 README、站点与 `docs/demo-results.json` 同步到 0.4.0；全套 58 → 65 项测试。
+**v0.4.0（当前）** 已交付：旗标可信度与写入安全修正——① 相邻/重叠的合格窗口只在合并后的区间仍满足三条件谓词时合并，否则各自带着自己的统计量报出，不再产出自身就违反谓词的「背离旗标」；② `--corr-threshold` 按 Pearson 取值域拒绝 `<= -1` 或 `> 1`（保留 `(-1, 1]`，含默认 `-0.3`），CLI 退出 2；③ 过大 `--lag` 与接近 `date.max` 的日期溢出转为双语输入错误、退出 2，不再以 `OverflowError` 裸崩；④ 报告写入改为临时文件 + `fsync` + 原子替换，写入失败保留旧报告，成功文件权限恢复 `0644`；⑤ 终端摘要在未扫描到任何窗口时与 HTML 报告一致地说「没有扫描到任何窗口」，不再误报「未亮旗」；⑥ 隐私声明加限定：仅未设置模型 key 时数据不出本机，启用 GLM/DeepSeek 叙事会把已亮旗窗口摘要（窗口日期、趋势与相关系数、嫌疑动作 ID）发送到提供方 API 端点，终端在请求前打印双语外部发送提示；⑦ `--report` 解析为任一输入 CSV（含符号链接与相对别名）时在运行前以双语错误拒绝并退出 2，不再覆盖源数据流；⑧ `--no-report` 不生成报告因而不再发起无输出位置的叙事请求，打印双语省略说明。版本面、双 README、站点与 `docs/demo-results.json` 同步到 0.4.0；全套 58 → 68 项测试。
 
 **v0.3.0** 已交付：三个修正，全部是先复现再修——① 对齐后不足一个窗口（或全部决策日都缺结果观测）的审计不再伪装成「未亮旗」：明确报「无法度量」并以退出码 2 失败，HTML 报告的零旗卡片也不再刷成绿色；② `--theta` / `--corr-threshold` 传入 `nan` / `inf` 时直接报错退出 2，而不是静默地让所有比较恒假、输出一份「没有背离」的假结论；③ 报告的版本行改读 `proxydrift.__version__`，源码树里跑也不丢版本号、不再被环境里旧版本的安装元数据冒名。全套 50 → 58 项测试。
 

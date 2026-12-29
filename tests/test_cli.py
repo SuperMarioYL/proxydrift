@@ -8,8 +8,12 @@ instead of escaping as a traceback.
 
 from __future__ import annotations
 
+import hashlib
+import shutil
 from datetime import date, timedelta
+from pathlib import Path
 
+import httpx
 import pytest
 
 import proxydrift
@@ -26,6 +30,31 @@ from proxydrift.cli import EXIT_ERROR, EXIT_OK, main
 
 REPO = "examples/creator_growth_proxy.csv"
 OUTCOME = "examples/creator_growth_outcome.csv"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+class _FakeChatResponse:
+    """Minimal stand-in for a 200 chat-completions response."""
+
+    def __init__(self, narrative: str):
+        self._narrative = narrative
+
+    def raise_for_status(self) -> None:
+        return None
+
+    def json(self) -> dict:
+        return {"choices": [{"message": {"content": self._narrative}}]}
+
+
+def _install_fake_post(monkeypatch, narrative: str = "MOCKED_NARRATIVE_0.4"):
+    calls: list[str] = []
+
+    def _post(url, **kwargs):
+        calls.append(url)
+        return _FakeChatResponse(narrative)
+
+    monkeypatch.setattr(httpx, "post", _post)
+    return calls
 
 
 def _write_streams(tmp_path, proxy_days, outcome_days, lag_days):
@@ -372,3 +401,153 @@ def test_oversized_lag_and_sentinel_date_exit_2(tmp_path, capsys):
         main(["audit", REPO, OUTCOME, "--lag", "7", "--no-llm", "--no-report"])
         == 1
     )
+
+
+def test_llm_egress_notice_names_provider(tmp_path, capsys, monkeypatch):
+    """Enabling a model key discloses the off-machine request to that endpoint."""
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.delenv("PROXYDRIFT_LLM_PROVIDER", raising=False)
+    calls = _install_fake_post(monkeypatch)
+
+    monkeypatch.setenv("ZHIPU_API_KEY", "test-key")
+    report = tmp_path / "report.html"
+    rc = main(["audit", REPO, OUTCOME, "--report", str(report)])
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert calls == ["https://open.bigmodel.cn/api/paas/v4/chat/completions"]
+    assert "外部请求 external request" in out
+    assert "GLM" in out
+    assert "open.bigmodel.cn/api/paas/v4/chat/completions" in out
+    assert "off-machine" in out
+    assert "离开本机" in out
+    assert "MOCKED_NARRATIVE_0.4" in report.read_text(encoding="utf-8")
+
+    # Control: no key set → no notice, no HTTP call.
+    monkeypatch.delenv("ZHIPU_API_KEY")
+    calls.clear()
+    rc = main(["audit", REPO, OUTCOME, "--report", str(tmp_path / "r2.html")])
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert calls == []
+    assert "外部请求" not in out
+
+    # Control: key set but --no-llm → no notice, no HTTP call.
+    monkeypatch.setenv("ZHIPU_API_KEY", "test-key")
+    calls.clear()
+    rc = main(
+        [
+            "audit",
+            REPO,
+            OUTCOME,
+            "--no-llm",
+            "--report",
+            str(tmp_path / "r3.html"),
+        ]
+    )
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert calls == []
+    assert "外部请求" not in out
+    assert "disabled by --no-llm" in out
+
+
+def test_report_path_aliasing_input_csv_is_rejected(tmp_path, capsys, monkeypatch):
+    """A --report path that aliases an input CSV must never overwrite it."""
+    proxy = tmp_path / "proxy.csv"
+    outcome = tmp_path / "outcome.csv"
+    shutil.copyfile(REPO_ROOT / REPO, proxy)
+    shutil.copyfile(REPO_ROOT / OUTCOME, outcome)
+
+    def digest(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    proxy_hash, outcome_hash = digest(proxy), digest(outcome)
+
+    for target in (proxy, outcome):
+        rc = main(
+            [
+                "audit",
+                str(proxy),
+                str(outcome),
+                "--no-llm",
+                "--report",
+                str(target),
+            ]
+        )
+        assert rc == EXIT_ERROR
+        assert "错误 error" in capsys.readouterr().err
+        assert digest(proxy) == proxy_hash
+        assert digest(outcome) == outcome_hash
+        assert sorted(path.name for path in tmp_path.iterdir()) == [
+            "outcome.csv",
+            "proxy.csv",
+        ]
+
+    link = tmp_path / "alias.html"
+    link.symlink_to(proxy)
+    rc = main(
+        [
+            "audit",
+            str(proxy),
+            str(outcome),
+            "--no-llm",
+            "--report",
+            str(link),
+        ]
+    )
+    assert rc == EXIT_ERROR
+    assert "错误 error" in capsys.readouterr().err
+    assert digest(proxy) == proxy_hash
+
+    monkeypatch.chdir(tmp_path)
+    rc = main(
+        ["audit", "proxy.csv", "outcome.csv", "--no-llm", "--report", "./proxy.csv"]
+    )
+    assert rc == EXIT_ERROR
+    assert "错误 error" in capsys.readouterr().err
+    assert digest(proxy) == proxy_hash
+
+    report = tmp_path / "report.html"
+    rc = main(
+        ["audit", "proxy.csv", "outcome.csv", "--no-llm", "--report", str(report)]
+    )
+    assert rc == 1
+    assert report.read_text(encoding="utf-8").startswith("<!doctype html>")
+    assert digest(proxy) == proxy_hash
+    assert digest(outcome) == outcome_hash
+
+
+def test_no_report_skips_llm_request(tmp_path, capsys, monkeypatch):
+    """--no-report has no sink for the narrative, so no request is made."""
+    proxy = REPO_ROOT / REPO
+    outcome = REPO_ROOT / OUTCOME
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.delenv("PROXYDRIFT_LLM_PROVIDER", raising=False)
+    monkeypatch.setenv("ZHIPU_API_KEY", "test-key")
+    calls = _install_fake_post(monkeypatch)
+    monkeypatch.chdir(tmp_path)
+
+    rc = main(["audit", str(proxy), str(outcome), "--no-report"])
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert calls == []
+    assert list(tmp_path.iterdir()) == []
+    assert "--no-report" in out
+    assert "省略" in out and "omitted" in out
+    assert "审计叙事 narrative: GLM" not in out
+
+    report = tmp_path / "report.html"
+    rc = main(["audit", str(proxy), str(outcome), "--report", str(report)])
+    assert rc == 1
+    assert len(calls) == 1
+    assert "MOCKED_NARRATIVE_0.4" in report.read_text(encoding="utf-8")
+    capsys.readouterr()
+
+    calls.clear()
+    rc = main(
+        ["audit", str(proxy), str(outcome), "--no-report", "--no-llm"]
+    )
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert calls == []
+    assert "disabled by --no-llm" in out

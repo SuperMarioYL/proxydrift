@@ -13,6 +13,9 @@
 - `align`：`--lag` 过大或代理日期接近 `date.max` 时，`timedelta` / 日期加法抛出 `OverflowError`（未被 CLI 捕获，进程以「有旗标」的退出码 1 裸崩）。现在将无法表示的 lag / 后移日期转换为双语 `ValueError`，CLI 打印 `错误 error:` 并退出 2，无 traceback；有效日期与 lag 行为不变。
 - `report`：`write_report` 改为在目标目录写临时文件、`flush` + `os.fsync` 后 `os.replace` 原子替换，失败时清理临时文件并保留原有报告（修正在 `RLIMIT_FSIZE` 等写入失败下截断既有报告的问题）；新报告文件权限恢复为 `0644`，不再继承 `mkstemp` 的 `0600`。
 - `report`：`format_terminal_summary` 在未扫描到任何窗口且无旗标时，输出与 HTML 报告一致的「没有扫描到任何窗口 / no window was scanned」文案，不再误报「未亮旗 / no flags fired」；已扫描到窗口且无旗标的路径保持不变。
+- `cli` / README：修正无条件的「数据不出你的机器」隐私声明——只有未设置模型 key 时数据才不出本机；一旦启用 GLM/DeepSeek 叙事，请求前会在终端打印双语外部发送提示，点名提供方与 `chat/completions` 端点，说明已对齐决策日/缺口数、旗标窗口日期、趋势与相关系数、嫌疑动作 ID 会发送到该外部 API。统计审计、退出码、`--no-llm` 与无 key 跳过路径不变。
+- `cli`：此前 `--report` 指向任一输入 CSV（含符号链接或相对别名）时，审计会照常跑完并用 HTML 覆盖源数据流且报告成功。现在在读取 CSV 之前解析真实路径（`realpath` + `os.path.samefile`），命中碰撞即打印双语 `错误 error:` 并退出 2，不写任何文件；正常的不同路径行为不变。
+- `cli`：`--no-report` 只出终端审计、没有任何位置渲染叙事，但此前只要设置了 key 仍会发起模型请求并打印叙事来源行、随后丢弃返回文本。现在 `--no-report` 直接跳过叙事请求（0 次 HTTP 调用）并打印双语说明「叙事随 HTML 报告一起省略」；`--report`、`--no-llm` 与无 key 路径不变。
 
 ### Changed
 
@@ -22,7 +25,7 @@
 
 ### Added
 
-- `tests/test_divergence.py`（`test_adjacent_qualifying_windows_are_not_merged_into_failing_span`、`test_out_of_domain_corr_threshold_rejected`）、`tests/test_align.py`（`test_date_overflow_raises_value_error`）、`tests/test_cli.py`（`test_out_of_domain_corr_threshold_exits_2`、`test_oversized_lag_and_sentinel_date_exit_2`、`test_failed_report_write_preserves_previous_report`、`test_terminal_summary_matches_unmeasured_html`）：回归测试，全套 58 → 65 项。
+- `tests/test_divergence.py`（`test_adjacent_qualifying_windows_are_not_merged_into_failing_span`、`test_out_of_domain_corr_threshold_rejected`）、`tests/test_align.py`（`test_date_overflow_raises_value_error`）、`tests/test_cli.py`（`test_out_of_domain_corr_threshold_exits_2`、`test_oversized_lag_and_sentinel_date_exit_2`、`test_failed_report_write_preserves_previous_report`、`test_terminal_summary_matches_unmeasured_html`、`test_llm_egress_notice_names_provider`、`test_report_path_aliasing_input_csv_is_rejected`、`test_no_report_skips_llm_request`）：回归测试，全套 58 → 68 项。
 
 [0.4.0]: https://github.com/SuperMarioYL/proxydrift/releases/tag/v0.4.0
 

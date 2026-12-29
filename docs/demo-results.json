@@ -1,7 +1,7 @@
 {
   "product": "proxydrift",
   "implementation_version": "0.4.0",
-  "recorded_at": "2026-12-30T03:36:32+08:00",
+  "recorded_at": "2026-12-30T03:40:00+08:00",
   "environment": {
     "python": "3.13.12",
     "install": "uv sync --frozen (editable checkout in .venv)",
@@ -56,7 +56,7 @@
   ],
   "tests": {
     "command": "uv run --frozen pytest -q",
-    "result": "65 passed"
+    "result": "68 passed"
   },
   "limitations": [
     "Both streams are deterministic synthetic data from the bundled replay (seed 20260914), not measured from a real account; the 2026-07-07..2026-08-08 flag is planted for demonstration.",
