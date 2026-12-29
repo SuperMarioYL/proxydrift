@@ -32,11 +32,11 @@
     {
       "title": {
         "en": "Three-condition divergence flags",
-        "zh": "三方条件的背离亮旗"
+        "zh": "三条件的背离亮旗"
       },
       "body": {
-        "en": "A window flags only when the proxy trend climbs above +θ (σ/day, full-series normalized), the lag-aligned outcome sinks below −θ, and their correlation drops under −0.3. Overlapping or adjacent qualifying windows merge only when the merged span still meets that same predicate; otherwise each qualifying window is reported with its own statistics. Suspect actions rank by proxy mass; every flag carries the verdict label \"correlational heuristic — not a causal verdict\".",
-        "zh": "一个窗口亮旗，当且仅当：代理趋势爬过 +θ（σ/天、全序列归一）、lag 对齐后的结果沉到 −θ 以下、两者相关系数跌破 −0.3。相邻或重叠的合格窗口，只有在合并后的区间仍满足同一三条件谓词时才合并，否则每个合格窗口各自带着自己的统计量报出；嫌疑动作按代理体量排序；每面旗都由代码盖章「correlational heuristic — not a causal verdict」。"
+        "en": "A window flags only when the proxy trend climbs above +θ (σ/day, full-series normalized), the lag-aligned outcome sinks below −θ, and their correlation drops under −0.3. Overlapping or adjacent qualifying windows merge only when the merged span still meets that same predicate; otherwise each qualifying window is reported with its own statistics. Suspect actions rank by proxy mass; every flag carries the verdict label \"correlational heuristic — not a causal verdict\". An audit exits 0 only when at least one window was actually scanned and none fired: if --lag and the two streams' date ranges leave fewer than one window, ProxyDrift says it cannot measure, exits 2, and the report shows an amber \"no window was scanned\" card instead of a green zero-flag card. Non-finite thresholds are rejected the same way.",
+        "zh": "一个窗口亮旗，当且仅当：代理趋势爬过 +θ（σ/天、全序列归一）、lag 对齐后的结果沉到 −θ 以下、两者相关系数跌破 −0.3。相邻或重叠的合格窗口，只有在合并后的区间仍满足同一三条件谓词时才合并，否则每个合格窗口各自带着自己的统计量报出；嫌疑动作按代理体量排序；每面旗都由代码盖章「correlational heuristic — not a causal verdict」。只有当至少一个滚动窗口真的被扫描过、且没有亮旗时，审计才以 0 退出：如果 --lag 与两条流的日期范围对不上、对齐后的决策日不足一个窗口，ProxyDrift 会直接说「无法度量」并以 2 退出，报告的零旗卡片变成琥珀色「没有扫描到任何窗口」，而不是绿色。非有限阈值同样拒绝。"
       }
     },
     {
@@ -47,16 +47,6 @@
       "body": {
         "en": "Set ZHIPU_API_KEY or DEEPSEEK_API_KEY and ProxyDrift asks GLM-4 / deepseek-flash to narrate the flagged window into an audit paragraph embedded in report.html. No key? It skips gracefully. The verdict label is stamped by code — the LLM never overrides it.",
         "zh": "配置 ZHIPU_API_KEY 或 DEEPSEEK_API_KEY，ProxyDrift 会请 GLM-4 / deepseek-flash 为亮旗窗口写一段审计叙事，嵌入 report.html。没有 key 就优雅跳过。判定标签由代码盖章——LLM 永远无权改写。"
-      }
-    },
-    {
-      "title": {
-        "en": "No measurement, no green light",
-        "zh": "没度量过，就不发绿灯"
-      },
-      "body": {
-        "en": "An audit only exits 0 when at least one window was actually scanned and none fired. If your --lag and the two streams' date ranges do not line up, the join is shorter than one window: ProxyDrift says it cannot measure, exits 2, and the report shows an amber \"no window was scanned\" card instead of a green zero-flag card. Non-finite thresholds are rejected the same way.",
-        "zh": "只有当至少一个滚动窗口真的被扫描过、且没有亮旗时，审计才以 0 退出。如果 --lag 与两条流的日期范围对不上、对齐后的决策日不足一个窗口，ProxyDrift 会直接说「无法度量」并以 2 退出，报告的零旗卡片变成琥珀色「没有扫描到任何窗口」，而不是绿色。非有限阈值同样拒绝。"
       }
     }
   ],
