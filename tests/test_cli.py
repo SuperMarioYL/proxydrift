@@ -138,6 +138,20 @@ class TestUnmeasurableAudit:
         assert "未亮旗 / no flags fired" not in html
 
 
+def test_report_css_keeps_narrow_viewports_inside_the_page():
+    """At 390px the report must wrap tables and shrink grid tracks, not overflow."""
+    start = date(2026, 1, 1)
+    proxy = [ProxyEvent(start + timedelta(days=t), "act", 10.0 + t) for t in range(5)]
+    outcome = [
+        OutcomeEvent(start + timedelta(days=t + 7), 5.0 - 0.1 * t) for t in range(5)
+    ]
+    html = build_report_html(align_streams(proxy, outcome, lag_days=7), [], window=14)
+    assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in html
+    assert "@media (max-width: 640px)" in html
+    assert "overflow-wrap: anywhere" in html
+    assert "grid-template-columns: repeat(2, minmax(0, 1fr))" in html
+
+
 class TestBasicCommands:
     def test_version_prints_package_version(self, capsys):
         assert main(["--version"]) == EXIT_OK

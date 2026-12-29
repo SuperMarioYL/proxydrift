@@ -25,7 +25,7 @@
 
 ### Added
 
-- `tests/test_divergence.py`（`test_adjacent_qualifying_windows_are_not_merged_into_failing_span`、`test_out_of_domain_corr_threshold_rejected`）、`tests/test_align.py`（`test_date_overflow_raises_value_error`）、`tests/test_cli.py`（`test_out_of_domain_corr_threshold_exits_2`、`test_oversized_lag_and_sentinel_date_exit_2`、`test_failed_report_write_preserves_previous_report`、`test_terminal_summary_matches_unmeasured_html`、`test_llm_egress_notice_names_provider`、`test_report_path_aliasing_input_csv_is_rejected`、`test_no_report_skips_llm_request`）：回归测试，全套 58 → 68 项。
+- `tests/test_divergence.py`（`test_adjacent_qualifying_windows_are_not_merged_into_failing_span`、`test_out_of_domain_corr_threshold_rejected`）、`tests/test_align.py`（`test_date_overflow_raises_value_error`）、`tests/test_cli.py`（`test_out_of_domain_corr_threshold_exits_2`、`test_oversized_lag_and_sentinel_date_exit_2`、`test_failed_report_write_preserves_previous_report`、`test_terminal_summary_matches_unmeasured_html`、`test_llm_egress_notice_names_provider`、`test_report_path_aliasing_input_csv_is_rejected`、`test_no_report_skips_llm_request`、`test_report_css_keeps_narrow_viewports_inside_the_page`）：回归测试，全套 58 → 69 项。
 
 [0.4.0]: https://github.com/SuperMarioYL/proxydrift/releases/tag/v0.4.0
 

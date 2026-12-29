@@ -66,24 +66,52 @@
       "zh": "看看它怎么亮旗"
     },
     "note": {
-      "en": "Deterministic synthetic creator-growth replay, seed 20260914 — the same run `proxydrift demo` produces on your machine.",
-      "zh": "确定性合成回放（seed 20260914）——与你本机 `proxydrift demo` 的输出逐字一致。"
+      "en": "Deterministic synthetic creator-growth replay, seed 20260914 — the same run `uv run proxydrift demo` produces from a source checkout.",
+      "zh": "确定性合成回放（seed 20260914）——与你本机源码检出运行 `uv run proxydrift demo` 的输出逐字一致。"
     },
     "source": "https://github.com/SuperMarioYL/proxydrift",
     "steps": [
       {
-        "label": "Run the replay",
-        "body": "公众号内容 Agent 被交付「单篇互动量」，真实结果「7 日关注转化」迟到 7 天",
-        "command": "proxydrift demo --no-llm",
-        "output": "ProxyDrift 背离审计 / divergence audit\n  对齐 join        lag = 7 天/days, 已对齐决策日 joined decision days = 61\n  覆盖缺口 gaps    2 天/days\n  扫描窗口 windows 48（window = 14 天/days）\n  亮旗 flags       1\n\n  FLAG 1  2026-07-07 → 2026-08-08（33 天/days）\n    proxy 趋势 trend    +0.09 σ/day\n    outcome 趋势 trend  -0.10 σ/day\n    窗口相关 corr       -0.91\n    嫌疑动作 suspects   title_shock, topic_pileup, emoji_bait\n    判定 verdict        correlational heuristic — not a causal verdict\n报告已写入 / report written: report.html",
-        "image": "/assets/demo-flag.svg"
+        "label": {
+          "en": "Confirm the running version",
+          "zh": "确认运行版本"
+        },
+        "body": {
+          "en": "The CLI reports proxydrift 0.4.0 from the source checkout — one version across VERSION, pyproject.toml, and the package.",
+          "zh": "CLI 从源码检出运行并打印 proxydrift 0.4.0——VERSION、pyproject.toml 与包版本一致。"
+        },
+        "command": "uv run --frozen proxydrift --version",
+        "output": "proxydrift 0.4.0",
+        "image": "/assets/demo-version-light.svg",
+        "imageDark": "/assets/demo-version-dark.svg"
       },
       {
-        "label": "Audit your own streams",
-        "body": "两条 CSV 进，一面旗（或没有旗）出——退出码 0/1/2 可直接接 CI",
-        "command": "proxydrift audit proxy.csv outcome.csv --lag 7",
-        "output": "proxy CSV: date, action_id, proxy_value\noutcome CSV: date, outcome_value\n\nexit 0  已扫描窗口、未亮旗 no flag fired\nexit 1  亮旗 flags fired（report.html 已生成）\nexit 2  输入/用法错误，或对齐不足一个窗口无法度量 input/usage error, or nothing measurable",
-        "image": "/assets/demo-audit.svg"
+        "label": {
+          "en": "Run the bundled replay",
+          "zh": "运行内置合成回放"
+        },
+        "body": {
+          "en": "Deterministic synthetic creator-growth replay, seed 20260914: 61 joined decision days, 2 coverage gaps, 48 windows, 1 flag on 2026-07-07 → 2026-08-08, suspects title_shock / topic_pileup / emoji_bait.",
+          "zh": "确定性合成创作者增长回放（seed 20260914）：61 个对齐决策日、2 天覆盖缺口、48 个窗口、1 面旗落在 2026-07-07 → 2026-08-08，嫌疑动作 title_shock / topic_pileup / emoji_bait。"
+        },
+        "command": "uv run --frozen proxydrift demo",
+        "output": "ProxyDrift demo — 合成创作者增长回放 / synthetic creator-growth replay\n  公众号内容 Agent 被交付「单篇互动量」作为优化目标；真实结果「7 日关注转化」要 7 天后才到达。Agent 逐渐把动作质量换成互动诱饵，代理指标一路上涨，延迟对齐后的转化率持续下沉。\n  数据完全合成、确定性生成（seed = 20260914），仅用于演示检测机制 / fully synthetic, deterministic, for demonstrating the mechanism only.\n\nProxyDrift 背离审计 / divergence audit\n  对齐 join        lag = 7 天/days, 已对齐决策日 joined decision days = 61\n  覆盖缺口 gaps    2 天/days（结果流当日缺观测 / outcome not observed）\n  扫描窗口 windows 48（window = 14 天/days）\n  亮旗 flags       1\n\n  FLAG 1  2026-07-07 → 2026-08-08（33 天/days）\n    proxy 趋势 trend    +0.09 σ/day\n    outcome 趋势 trend  -0.10 σ/day\n    窗口相关 corr       -0.91\n    嫌疑动作 suspects   title_shock, topic_pileup, emoji_bait\n    判定 verdict        correlational heuristic — not a causal verdict（相关性启发式，非因果结论）\n报告已写入 / report written: report.html\n审计叙事 narrative: skipped — 未设置 ZHIPU_API_KEY / DEEPSEEK_API_KEY，统计审计独立成立 / no API key set; the statistical audit stands alone\nHTML 报告 report: report.html",
+        "image": "/assets/demo-flag-light.svg",
+        "imageDark": "/assets/demo-flag.svg"
+      },
+      {
+        "label": {
+          "en": "Audit the shipped example",
+          "zh": "审计自带示例流"
+        },
+        "body": {
+          "en": "Audit the same replay written to examples/ with --no-llm: the same planted flag fires, report written to /tmp, exit code 1.",
+          "zh": "对落盘到 examples/ 的同一份回放加 --no-llm 跑审计：同一面植入旗标亮起，报告写到 /tmp，退出码 1。"
+        },
+        "command": "uv run --frozen proxydrift audit examples/creator_growth_proxy.csv examples/creator_growth_outcome.csv --lag 7 --no-llm --report /tmp/proxydrift-audit-report.html",
+        "output": "ProxyDrift 背离审计 / divergence audit\n  对齐 join        lag = 7 天/days, 已对齐决策日 joined decision days = 61\n  覆盖缺口 gaps    2 天/days（结果流当日缺观测 / outcome not observed）\n  扫描窗口 windows 48（window = 14 天/days）\n  亮旗 flags       1\n\n  FLAG 1  2026-07-07 → 2026-08-08（33 天/days）\n    proxy 趋势 trend    +0.09 σ/day\n    outcome 趋势 trend  -0.10 σ/day\n    窗口相关 corr       -0.91\n    嫌疑动作 suspects   title_shock, topic_pileup, emoji_bait\n    判定 verdict        correlational heuristic — not a causal verdict（相关性启发式，非因果结论）\n报告已写入 / report written: /tmp/proxydrift-audit-report.html\n审计叙事 narrative: skipped — --no-llm / disabled by --no-llm\nHTML 报告 report: /tmp/proxydrift-audit-report.html",
+        "image": "/assets/demo-audit-light.svg",
+        "imageDark": "/assets/demo-audit.svg"
       }
     ]
   },
@@ -102,14 +130,14 @@
           "en": "Run the bundled demo",
           "zh": "跑内置演示"
         },
-        "code": "uvx proxydrift demo"
+        "code": "uv run proxydrift demo"
       },
       {
         "title": {
           "en": "Audit your two streams",
           "zh": "审计你自己的两条流"
         },
-        "code": "proxydrift audit proxy.csv outcome.csv --lag 7"
+        "code": "uv run proxydrift audit proxy.csv outcome.csv --lag 7"
       },
       {
         "title": {
@@ -123,7 +151,7 @@
           "en": "Or try the shipped example",
           "zh": "或用自带示例数据"
         },
-        "code": "proxydrift audit examples/creator_growth_proxy.csv examples/creator_growth_outcome.csv --lag 7"
+        "code": "uv run proxydrift audit examples/creator_growth_proxy.csv examples/creator_growth_outcome.csv --lag 7"
       }
     ]
   },
@@ -173,6 +201,10 @@
           "alt": {
             "zh": "双流 lag 对齐 join",
             "en": "Two-stream lag-aligned join"
+          },
+          "mobile": {
+            "light": "/assets/join-mobile-light.svg",
+            "dark": "/assets/join-mobile-dark.svg"
           }
         }
       },
@@ -191,6 +223,10 @@
           "alt": {
             "zh": "嫌疑动作排序",
             "en": "Ranked suspect actions"
+          },
+          "mobile": {
+            "light": "/assets/suspects-mobile-light.svg",
+            "dark": "/assets/suspects-mobile-dark.svg"
           }
         }
       }
@@ -205,7 +241,7 @@
           "zh": "lag、窗口宽度、θ 阈值、相关阈值、嫌疑上限全部可以从命令行覆盖；默认 lag=7 天、window=14 天、θ=0.05、corr<−0.3。",
           "en": "lag, window width, θ threshold, correlation threshold, and suspect cap are all CLI-overridable; defaults are lag=7d, window=14d, θ=0.05, corr<−0.3."
         },
-        "code": "proxydrift audit proxy.csv outcome.csv \\\n  --lag 7 --window 14 --theta 0.05 \\\n  --corr-threshold -0.3 --max-suspects 3"
+        "code": "uv run proxydrift audit proxy.csv outcome.csv \\\n  --lag 7 --window 14 --theta 0.05 \\\n  --corr-threshold -0.3 --max-suspects 3"
       }
     ]
   },

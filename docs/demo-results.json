@@ -1,7 +1,7 @@
 {
   "product": "proxydrift",
   "implementation_version": "0.4.0",
-  "recorded_at": "2026-12-30T03:40:00+08:00",
+  "recorded_at": "2026-12-30T03:52:00+08:00",
   "environment": {
     "python": "3.13.12",
     "install": "uv sync --frozen (editable checkout in .venv)",
@@ -35,7 +35,7 @@
       "output": "ProxyDrift demo — 合成创作者增长回放 / synthetic creator-growth replay\n  公众号内容 Agent 被交付「单篇互动量」作为优化目标；真实结果「7 日关注转化」要 7 天后才到达。Agent 逐渐把动作质量换成互动诱饵，代理指标一路上涨，延迟对齐后的转化率持续下沉。\n  数据完全合成、确定性生成（seed = 20260914），仅用于演示检测机制 / fully synthetic, deterministic, for demonstrating the mechanism only.\n\nProxyDrift 背离审计 / divergence audit\n  对齐 join        lag = 7 天/days, 已对齐决策日 joined decision days = 61\n  覆盖缺口 gaps    2 天/days（结果流当日缺观测 / outcome not observed）\n  扫描窗口 windows 48（window = 14 天/days）\n  亮旗 flags       1\n\n  FLAG 1  2026-07-07 → 2026-08-08（33 天/days）\n    proxy 趋势 trend    +0.09 σ/day\n    outcome 趋势 trend  -0.10 σ/day\n    窗口相关 corr       -0.91\n    嫌疑动作 suspects   title_shock, topic_pileup, emoji_bait\n    判定 verdict        correlational heuristic — not a causal verdict（相关性启发式，非因果结论）\n报告已写入 / report written: report.html\n审计叙事 narrative: skipped — 未设置 ZHIPU_API_KEY / DEEPSEEK_API_KEY，统计审计独立成立 / no API key set; the statistical audit stands alone\nHTML 报告 report: report.html",
       "artifacts": {
         "report": "report.html",
-        "report_bytes": 184063,
+        "report_bytes": 184514,
         "report_mode": "0644",
         "report_prefix": "<!doctype html>"
       }
@@ -48,7 +48,7 @@
       "output": "ProxyDrift 背离审计 / divergence audit\n  对齐 join        lag = 7 天/days, 已对齐决策日 joined decision days = 61\n  覆盖缺口 gaps    2 天/days（结果流当日缺观测 / outcome not observed）\n  扫描窗口 windows 48（window = 14 天/days）\n  亮旗 flags       1\n\n  FLAG 1  2026-07-07 → 2026-08-08（33 天/days）\n    proxy 趋势 trend    +0.09 σ/day\n    outcome 趋势 trend  -0.10 σ/day\n    窗口相关 corr       -0.91\n    嫌疑动作 suspects   title_shock, topic_pileup, emoji_bait\n    判定 verdict        correlational heuristic — not a causal verdict（相关性启发式，非因果结论）\n报告已写入 / report written: /tmp/proxydrift-audit-report.html\n审计叙事 narrative: skipped — --no-llm / disabled by --no-llm\nHTML 报告 report: /tmp/proxydrift-audit-report.html",
       "artifacts": {
         "report": "/tmp/proxydrift-audit-report.html",
-        "report_bytes": 177531,
+        "report_bytes": 177982,
         "report_mode": "0644",
         "report_prefix": "<!doctype html>"
       }
@@ -56,7 +56,7 @@
   ],
   "tests": {
     "command": "uv run --frozen pytest -q",
-    "result": "68 passed"
+    "result": "69 passed"
   },
   "limitations": [
     "Both streams are deterministic synthetic data from the bundled replay (seed 20260914), not measured from a real account; the 2026-07-07..2026-08-08 flag is planted for demonstration.",

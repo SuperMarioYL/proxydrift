@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400" data-palette="d5e656-96e76a-f6e3ac-2ae7789eba98" role="img">
+<rect width="800" height="400" fill="#090c0d"/>
+<rect x="40" y="40" width="720" height="320" rx="12" fill="#121717" stroke="#363c1d" stroke-width="2"/>
+<circle cx="70" cy="72" r="6" fill="#96e76a"/><circle cx="92" cy="72" r="6" fill="#f6e3ac"/><circle cx="114" cy="72" r="6" fill="#d5e656"/>
+<text x="70" y="126" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#afb9a8">uv run --frozen proxydrift --version</text>
+<text x="70" y="190" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="36" fill="#d5e656" font-weight="700">proxydrift 0.4.0</text>
+<text x="70" y="240" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#fdf9ee">confirm the running package version</text>
+<text x="70" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#afb9a8">VERSION · pyproject.toml · proxydrift.__version__ in lockstep</text>
+<text x="70" y="326" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#96e76a">zero data · zero API keys</text>
+</svg>

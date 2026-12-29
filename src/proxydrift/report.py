@@ -756,9 +756,20 @@ aside.narrative p { margin: 8px 0; }
 footer { margin-top: 26px; text-align: center; color: #6b7280; font-size: 12.5px; }
 footer p { margin: 4px 0; }
 @media (max-width: 640px) {
-  .stats { grid-template-columns: repeat(2, 1fr); }
+  main { padding: 24px 12px 32px; }
+  h1 { font-size: 26px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat { padding: 10px 12px; min-width: 0; }
+  .stat .n { font-size: 21px; }
+  section, aside { padding: 16px 14px; }
+  article.flag, article.ok-card { padding: 12px; }
   .flagstats { grid-template-columns: 1fr; }
-  .bar { width: 90px; }
+  .kv { min-width: 0; }
+  table { width: 100%; font-size: 12px; }
+  th, td { padding: 6px 4px; overflow-wrap: anywhere; }
+  code { overflow-wrap: anywhere; }
+  .share { flex-wrap: wrap; gap: 4px; }
+  .bar { width: 44px; }
 }
 @media print {
   body { background: #fff; }

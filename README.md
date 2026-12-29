@@ -82,33 +82,30 @@ demo_data.py ──> 内置合成回放（植入背离，确定性生成，兼�
 <h2 id="install"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLXBhY2thZ2UiCj4KICA8cGF0aCBzdHJva2U9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNMTIgM2w4IDQuNWwwIDlsLTggNC41bC04IC00LjVsMCAtOWw4IC00LjUiIC8+CiAgPHBhdGggZD0iTTEyIDEybDggLTQuNSIgLz4KICA8cGF0aCBkPSJNMTIgMTJsMCA5IiAvPgogIDxwYXRoIGQ9Ik0xMiAxMmwtOCAtNC41IiAvPgogIDxwYXRoIGQ9Ik0xNiA1LjI1bC04IDQuNSIgLz4KPC9zdmc+" width="22" alt="" /> 安装 / Install</h2>
 
 ```bash
-# 方式一：不安装，直接跑（推荐先试 demo）
-uvx proxydrift demo
-
-# 方式二：pip
-pip install proxydrift
-
-# 方式三：从源码
+# 方式一：从源码克隆运行（当前可用，不依赖 PyPI 发布）
 git clone https://github.com/SuperMarioYL/proxydrift.git
 cd proxydrift
 uv sync
 uv run proxydrift demo
+
+# 方式二：用 pip 可编辑安装本地源码
+pip install -e .
+proxydrift demo
 ```
 
-国内网络可用 [Gitee 镜像](https://gitee.com/SuperMarioYL/proxydrift) 克隆；PyPI 安装不受影响。
+国内网络可用 [Gitee 镜像](https://gitee.com/SuperMarioYL/proxydrift) 克隆；同样走上面的源码安装路径。PyPI 发布后，`uvx proxydrift demo` / `pip install proxydrift` 才会作为更短的安装方式可用。
 
 <h2 id="quickstart"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLXJvY2tldCIKPgogIDxwYXRoIHN0cm9rZT0ibm9uZSIgZD0iTTAgMGgyNHYyNEgweiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik00IDEzYTggOCAwIDAgMSA3IDdhNiA2IDAgMCAwIDMgLTVhOSA5IDAgMCAwIDYgLThhMyAzIDAgMCAwIC0zIC0zYTkgOSAwIDAgMCAtOCA2YTYgNiAwIDAgMCAtNSAzIiAvPgogIDxwYXRoIGQ9Ik03IDE0YTYgNiAwIDAgMCAtMyA2YTYgNiAwIDAgMCA2IC0zIiAvPgogIDxwYXRoIGQ9Ik0xNSA5bS0xIDBhMSAxIDAgMSAwIDIgMGExIDEgMCAxIDAgLTIgMCIgLz4KPC9zdmc+" width="22" alt="" /> 快速开始（10 分钟） / Quickstart</h2>
 
-**第 1 步 · 60 秒看到它工作**（无需数据、无需 key）：
+**第 1 步 · 60 秒看到它工作**（在克隆后的仓库根目录执行，无需数据、无需 key）：
 
 ```bash
-uvx proxydrift demo
+uv run proxydrift demo
 ```
 
 ```text
 ProxyDrift demo — 合成创作者增长回放 / synthetic creator-growth replay
-  公众号内容 Agent 被交付「单篇互动量」作为优化目标；真实结果「7 日关注转化」要 7 天后才到达。
-  Agent 逐渐把动作质量换成互动诱饵，代理指标一路上涨，延迟对齐后的转化率持续下沉。
+  公众号内容 Agent 被交付「单篇互动量」作为优化目标；真实结果「7 日关注转化」要 7 天后才到达。Agent 逐渐把动作质量换成互动诱饵，代理指标一路上涨，延迟对齐后的转化率持续下沉。
   数据完全合成、确定性生成（seed = 20260914），仅用于演示检测机制 / fully synthetic, deterministic, for demonstrating the mechanism only.
 
 ProxyDrift 背离审计 / divergence audit
@@ -133,7 +130,7 @@ HTML 报告 report: report.html
 **第 2 步 · 看输入长什么样**：
 
 ```bash
-proxydrift --show-template
+uv run proxydrift --show-template
 ```
 
 打印两条 CSV 的契约——`proxy.csv`（`date, action_id, proxy_value`，每行动作一行）从 Agent 日志或仪表盘导出；`outcome.csv`（`date, outcome_value`，每天一行）从延迟业务指标导出。
@@ -141,14 +138,14 @@ proxydrift --show-template
 **第 3 步 · 审计你自己的两条流**：
 
 ```bash
-proxydrift audit proxy.csv outcome.csv --lag 7 \
+uv run proxydrift audit proxy.csv outcome.csv --lag 7 \
   --proxy-label "单篇互动量" --outcome-label "7 日关注转化"
 ```
 
 仓库里的 [`examples/`](./examples/) 就是同一份合成回放的落盘版本，可以直接拿来跑：
 
 ```bash
-proxydrift audit examples/creator_growth_proxy.csv examples/creator_growth_outcome.csv --lag 7
+uv run proxydrift audit examples/creator_growth_proxy.csv examples/creator_growth_outcome.csv --lag 7
 ```
 
 （退出码为 1——旗标亮起，见[命令与退出码](#usage)。）
@@ -245,7 +242,7 @@ v0.1 明确不做的（也是刻意冻结的）：
 
 <h2 id="roadmap"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLXJvdXRlIgo+CiAgPHBhdGggc3Ryb2tlPSJub25lIiBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTMgMTlhMiAyIDAgMSAwIDQgMGEyIDIgMCAwIDAgLTQgMCIgLz4KICA8cGF0aCBkPSJNMTkgN2EyIDIgMCAxIDAgMCAtNGEyIDIgMCAwIDAgMCA0eiIgLz4KICA8cGF0aCBkPSJNMTEgMTloNS41YTMuNSAzLjUgMCAwIDAgMCAtN2gtOGEzLjUgMy41IDAgMCAxIDAgLTdoNC41IiAvPgo8L3N2Zz4=" width="22" alt="" /> 路线图 / Roadmap</h2>
 
-**v0.4.0（当前）** 已交付：旗标可信度与写入安全修正——① 相邻/重叠的合格窗口只在合并后的区间仍满足三条件谓词时合并，否则各自带着自己的统计量报出，不再产出自身就违反谓词的「背离旗标」；② `--corr-threshold` 按 Pearson 取值域拒绝 `<= -1` 或 `> 1`（保留 `(-1, 1]`，含默认 `-0.3`），CLI 退出 2；③ 过大 `--lag` 与接近 `date.max` 的日期溢出转为双语输入错误、退出 2，不再以 `OverflowError` 裸崩；④ 报告写入改为临时文件 + `fsync` + 原子替换，写入失败保留旧报告，成功文件权限恢复 `0644`；⑤ 终端摘要在未扫描到任何窗口时与 HTML 报告一致地说「没有扫描到任何窗口」，不再误报「未亮旗」；⑥ 隐私声明加限定：仅未设置模型 key 时数据不出本机，启用 GLM/DeepSeek 叙事会把已亮旗窗口摘要（窗口日期、趋势与相关系数、嫌疑动作 ID）发送到提供方 API 端点，终端在请求前打印双语外部发送提示；⑦ `--report` 解析为任一输入 CSV（含符号链接与相对别名）时在运行前以双语错误拒绝并退出 2，不再覆盖源数据流；⑧ `--no-report` 不生成报告因而不再发起无输出位置的叙事请求，打印双语省略说明。版本面、双 README、站点与 `docs/demo-results.json` 同步到 0.4.0；全套 58 → 68 项测试。
+**v0.4.0（当前）** 已交付：旗标可信度与写入安全修正——① 相邻/重叠的合格窗口只在合并后的区间仍满足三条件谓词时合并，否则各自带着自己的统计量报出，不再产出自身就违反谓词的「背离旗标」；② `--corr-threshold` 按 Pearson 取值域拒绝 `<= -1` 或 `> 1`（保留 `(-1, 1]`，含默认 `-0.3`），CLI 退出 2；③ 过大 `--lag` 与接近 `date.max` 的日期溢出转为双语输入错误、退出 2，不再以 `OverflowError` 裸崩；④ 报告写入改为临时文件 + `fsync` + 原子替换，写入失败保留旧报告，成功文件权限恢复 `0644`；⑤ 终端摘要在未扫描到任何窗口时与 HTML 报告一致地说「没有扫描到任何窗口」，不再误报「未亮旗」；⑥ 隐私声明加限定：仅未设置模型 key 时数据不出本机，启用 GLM/DeepSeek 叙事会把已亮旗窗口摘要（窗口日期、趋势与相关系数、嫌疑动作 ID）发送到提供方 API 端点，终端在请求前打印双语外部发送提示；⑦ `--report` 解析为任一输入 CSV（含符号链接与相对别名）时在运行前以双语错误拒绝并退出 2，不再覆盖源数据流；⑧ `--no-report` 不生成报告因而不再发起无输出位置的叙事请求，打印双语省略说明。版本面、双 README、站点与 `docs/demo-results.json` 同步到 0.4.0；全套 58 → 69 项测试。
 
 **v0.3.0** 已交付：三个修正，全部是先复现再修——① 对齐后不足一个窗口（或全部决策日都缺结果观测）的审计不再伪装成「未亮旗」：明确报「无法度量」并以退出码 2 失败，HTML 报告的零旗卡片也不再刷成绿色；② `--theta` / `--corr-threshold` 传入 `nan` / `inf` 时直接报错退出 2，而不是静默地让所有比较恒假、输出一份「没有背离」的假结论；③ 报告的版本行改读 `proxydrift.__version__`，源码树里跑也不丢版本号、不再被环境里旧版本的安装元数据冒名。全套 50 → 58 项测试。
 

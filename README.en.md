@@ -82,33 +82,30 @@ demo_data.py ──> bundled synthetic replay (planted divergence, deterministic
 <h2 id="install"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLXBhY2thZ2UiCj4KICA8cGF0aCBzdHJva2U9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNMTIgM2w4IDQuNWwwIDlsLTggNC41bC04IC00LjVsMCAtOWw4IC00LjUiIC8+CiAgPHBhdGggZD0iTTEyIDEybDggLTQuNSIgLz4KICA8cGF0aCBkPSJNMTIgMTJsMCA5IiAvPgogIDxwYXRoIGQ9Ik0xMiAxMmwtOCAtNC41IiAvPgogIDxwYXRoIGQ9Ik0xNiA1LjI1bC04IDQuNSIgLz4KPC9zdmc+" width="22" alt="" /> Install</h2>
 
 ```bash
-# Option 1: don't install anything, just run it (try the demo first)
-uvx proxydrift demo
-
-# Option 2: pip
-pip install proxydrift
-
-# Option 3: from source
+# Option 1: clone and run from source (available now; no PyPI release required)
 git clone https://github.com/SuperMarioYL/proxydrift.git
 cd proxydrift
 uv sync
 uv run proxydrift demo
+
+# Option 2: install the local checkout in editable mode with pip
+pip install -e .
+proxydrift demo
 ```
 
-A [Gitee mirror](https://gitee.com/SuperMarioYL/proxydrift) is available for cloning from mainland China; the PyPI install is unaffected.
+A [Gitee mirror](https://gitee.com/SuperMarioYL/proxydrift) is available for cloning from mainland China; the same source install works from either host. Once the package is published on PyPI, `uvx proxydrift demo` and `pip install proxydrift` will work as shorter shortcuts.
 
 <h2 id="quickstart"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLXJvY2tldCIKPgogIDxwYXRoIHN0cm9rZT0ibm9uZSIgZD0iTTAgMGgyNHYyNEgweiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik00IDEzYTggOCAwIDAgMSA3IDdhNiA2IDAgMCAwIDMgLTVhOSA5IDAgMCAwIDYgLThhMyAzIDAgMCAwIC0zIC0zYTkgOSAwIDAgMCAtOCA2YTYgNiAwIDAgMCAtNSAzIiAvPgogIDxwYXRoIGQ9Ik03IDE0YTYgNiAwIDAgMCAtMyA2YTYgNiAwIDAgMCA2IC0zIiAvPgogIDxwYXRoIGQ9Ik0xNSA5bS0xIDBhMSAxIDAgMSAwIDIgMGExIDEgMCAxIDAgLTIgMCIgLz4KPC9zdmc+" width="22" alt="" /> Quickstart</h2>
 
-**Step 1 · see it work in 60 seconds** (no data, no keys):
+**Step 1 · see it work in 60 seconds** (run from the repository root after cloning; no data, no keys):
 
 ```bash
-uvx proxydrift demo
+uv run proxydrift demo
 ```
 
 ```text
 ProxyDrift demo — 合成创作者增长回放 / synthetic creator-growth replay
-  公众号内容 Agent 被交付「单篇互动量」作为优化目标；真实结果「7 日关注转化」要 7 天后才到达。
-  Agent 逐渐把动作质量换成互动诱饵，代理指标一路上涨，延迟对齐后的转化率持续下沉。
+  公众号内容 Agent 被交付「单篇互动量」作为优化目标；真实结果「7 日关注转化」要 7 天后才到达。Agent 逐渐把动作质量换成互动诱饵，代理指标一路上涨，延迟对齐后的转化率持续下沉。
   数据完全合成、确定性生成（seed = 20260914），仅用于演示检测机制 / fully synthetic, deterministic, for demonstrating the mechanism only.
 
 ProxyDrift 背离审计 / divergence audit
@@ -133,7 +130,7 @@ A self-contained `report.html` lands next to it: dual-trend chart (proxy climbin
 **Step 2 · see what the input looks like**:
 
 ```bash
-proxydrift --show-template
+uv run proxydrift --show-template
 ```
 
 prints the two-CSV contract — `proxy.csv` (`date, action_id, proxy_value`, one row per agent action) exported from agent logs or the dashboard; `outcome.csv` (`date, outcome_value`, one row per day) exported from the delayed business metric.
@@ -141,14 +138,14 @@ prints the two-CSV contract — `proxy.csv` (`date, action_id, proxy_value`, one
 **Step 3 · audit your own two streams**:
 
 ```bash
-proxydrift audit proxy.csv outcome.csv --lag 7 \
+uv run proxydrift audit proxy.csv outcome.csv --lag 7 \
   --proxy-label "per-article interactions" --outcome-label "7-day follow conversion"
 ```
 
 The [`examples/`](./examples/) directory in this repo is the same replay written to disk — run it directly:
 
 ```bash
-proxydrift audit examples/creator_growth_proxy.csv examples/creator_growth_outcome.csv --lag 7
+uv run proxydrift audit examples/creator_growth_proxy.csv examples/creator_growth_outcome.csv --lag 7
 ```
 
 (exit code 1 — a flag fired; see [CLI reference](#usage).)
@@ -245,7 +242,7 @@ The honest part: hosted-tier development starts only after the second real pract
 
 <h2 id="roadmap"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLXJvdXRlIgo+CiAgPHBhdGggc3Ryb2tlPSJub25lIiBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTMgMTlhMiAyIDAgMSAwIDQgMGEyIDIgMCAwIDAgLTQgMCIgLz4KICA8cGF0aCBkPSJNMTkgN2EyIDIgMCAxIDAgMCAtNGEyIDIgMCAwIDAgMCA0eiIgLz4KICA8cGF0aCBkPSJNMTEgMTloNS41YTMuNSAzLjUgMCAwIDAgMCAtN2gtOGEzLjUgMy41IDAgMCAxIDAgLTdoNC41IiAvPgo8L3N2Zz4=" width="22" alt="" /> Roadmap</h2>
 
-**v0.4.0 (current)** shipped: flag-trust and write-safety fixes — (1) adjacent or overlapping qualifying windows merge only when the merged span still meets the three-condition predicate; otherwise each qualifying window is reported with its own statistics, so no emitted flag can violate the documented predicate; (2) `--corr-threshold` values outside Pearson's domain (`<= -1` or `> 1`) are rejected with exit 2, keeping `(-1, 1]` including the `-0.3` default; (3) oversized `--lag` and dates near `date.max` turn into the bilingual input error with exit 2 instead of an `OverflowError` traceback; (4) report writes go through a temporary file, `fsync` and an atomic replace, so a failed write preserves the previous report and a successful one gets the conventional `0644` mode; (5) the terminal summary now says "no window was scanned" for an unmeasured join, matching the HTML report instead of claiming "no flags fired"; (6) the privacy statement is qualified — data stays on the machine only when no model key is set, enabling GLM/DeepSeek sends the flagged-window summary (window dates, trend and correlation values, suspect action IDs) to the provider's API endpoint, and the terminal prints a bilingual external-request notice beforehand; (7) a `--report` path that resolves to an input CSV (including symlink and relative aliases) is rejected before the audit runs with a bilingual error and exit 2 instead of overwriting the source stream; (8) `--no-report` skips the narrative request because no report is rendered to carry it, printing a bilingual omitted-with-report note. Version surfaces, both READMEs, the site and `docs/demo-results.json` are synced to 0.4.0; suite 58 → 68 tests.
+**v0.4.0 (current)** shipped: flag-trust and write-safety fixes — (1) adjacent or overlapping qualifying windows merge only when the merged span still meets the three-condition predicate; otherwise each qualifying window is reported with its own statistics, so no emitted flag can violate the documented predicate; (2) `--corr-threshold` values outside Pearson's domain (`<= -1` or `> 1`) are rejected with exit 2, keeping `(-1, 1]` including the `-0.3` default; (3) oversized `--lag` and dates near `date.max` turn into the bilingual input error with exit 2 instead of an `OverflowError` traceback; (4) report writes go through a temporary file, `fsync` and an atomic replace, so a failed write preserves the previous report and a successful one gets the conventional `0644` mode; (5) the terminal summary now says "no window was scanned" for an unmeasured join, matching the HTML report instead of claiming "no flags fired"; (6) the privacy statement is qualified — data stays on the machine only when no model key is set, enabling GLM/DeepSeek sends the flagged-window summary (window dates, trend and correlation values, suspect action IDs) to the provider's API endpoint, and the terminal prints a bilingual external-request notice beforehand; (7) a `--report` path that resolves to an input CSV (including symlink and relative aliases) is rejected before the audit runs with a bilingual error and exit 2 instead of overwriting the source stream; (8) `--no-report` skips the narrative request because no report is rendered to carry it, printing a bilingual omitted-with-report note. Version surfaces, both READMEs, the site and `docs/demo-results.json` are synced to 0.4.0; suite 58 → 69 tests.
 
 **v0.3.0** shipped: three fixes, each reproduced before it was written down — (1) an audit whose join is shorter than one window (or whose decision days all lack an outcome observation) no longer masquerades as "no flags": it says it cannot measure and exits 2, and the HTML report no longer paints its zero-flag card green; (2) `--theta` / `--corr-threshold` set to `nan` / `inf` now fail with exit 2 instead of silently making every comparison false and printing a fake "no divergence" result; (3) the report's version line reads `proxydrift.__version__`, so a source-tree run keeps its version and an older installed distribution can no longer relabel the report. Suite 50 → 58 tests.
 
