@@ -13,7 +13,14 @@ from datetime import date, timedelta
 import pytest
 
 import proxydrift
-from proxydrift import OutcomeEvent, ProxyEvent, align_streams, build_report_html
+from proxydrift import (
+    OutcomeEvent,
+    ProxyEvent,
+    align_streams,
+    build_report_html,
+    format_terminal_summary,
+    write_report,
+)
 from proxydrift.cli import EXIT_ERROR, EXIT_OK, main
 
 
@@ -148,6 +155,76 @@ class TestReportErrorContract:
         )
         assert report.exists()
         assert "ProxyDrift 背离审计" in capsys.readouterr().out
+
+
+def test_terminal_summary_matches_unmeasured_html():
+    """An unmeasurable join reads the same in the terminal as in the HTML."""
+    start = date(2026, 1, 1)
+    proxy = [
+        ProxyEvent(start + timedelta(days=t), "act", 10.0 + t) for t in range(5)
+    ]
+    outcome = [
+        OutcomeEvent(start + timedelta(days=t + 7), 5.0 - 0.1 * t)
+        for t in range(5)
+    ]
+    aligned = align_streams(proxy, outcome, lag_days=7)
+    html = build_report_html(aligned, [], window=14)
+    terminal = format_terminal_summary(aligned, [], window=14)
+    assert "没有扫描到任何窗口 / no window was scanned" in html
+    assert "没有扫描到任何窗口 / no window was scanned" in terminal
+    assert "未亮旗 / no flags fired" not in terminal
+    assert "未亮旗 / no flags fired" not in html
+
+    control_proxy = [
+        ProxyEvent(start + timedelta(days=t), "act", 10.0 + t) for t in range(14)
+    ]
+    control_outcome = [
+        OutcomeEvent(start + timedelta(days=t + 7), 5.0 - 0.1 * t)
+        for t in range(14)
+    ]
+    control = align_streams(control_proxy, control_outcome, lag_days=7)
+    control_summary = format_terminal_summary(control, [], window=14)
+    assert "扫描窗口 windows 1" in control_summary
+    assert "未亮旗 / no flags fired" in control_summary
+
+
+def test_failed_report_write_preserves_previous_report(tmp_path):
+    """A failed write never truncates the previous valid report."""
+    import resource
+
+    start = date(2026, 1, 1)
+    proxy = [
+        ProxyEvent(start + timedelta(days=t), "act", 10.0 + t) for t in range(5)
+    ]
+    outcome = [
+        OutcomeEvent(start + timedelta(days=t + 7), 5.0 - 0.1 * t)
+        for t in range(5)
+    ]
+    aligned = align_streams(proxy, outcome, lag_days=7)
+
+    report = tmp_path / "report.html"
+    report.write_text("VALID_OLD_REPORT_2026", encoding="utf-8")
+    assert report.stat().st_size == 21
+
+    soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+    try:
+        resource.setrlimit(resource.RLIMIT_FSIZE, (10, hard))
+        with pytest.raises(OSError):
+            write_report(report, aligned, [], window=14)
+    finally:
+        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
+    assert report.read_bytes() == b"VALID_OLD_REPORT_2026"
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["report.html"]
+
+    try:
+        resource.setrlimit(resource.RLIMIT_FSIZE, (1_000_000, hard))
+        write_report(report, aligned, [], window=14)
+    finally:
+        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
+    html = report.read_text(encoding="utf-8")
+    assert html.startswith("<!doctype html>")
+    assert "VALID_OLD_REPORT_2026" not in html
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["report.html"]
 
 
 def test_out_of_domain_corr_threshold_exits_2(tmp_path, capsys):

@@ -26,6 +26,8 @@ from __future__ import annotations
 
 import base64
 import io
+import os
+import tempfile
 from collections.abc import Sequence
 from datetime import datetime, timedelta
 from html import escape
@@ -39,6 +41,7 @@ __all__ = [
     "DEFAULT_PROXY_LABEL",
     "DEFAULT_REPORT_TITLE",
     "ISSUES_URL",
+    "NO_WINDOW_SCANNED",
     "REPO_URL",
     "VERDICT_ZH",
     "build_report_html",
@@ -58,6 +61,10 @@ ISSUES_URL = REPO_URL + "/issues"
 #: zh gloss of the code-stamped verdict; the label itself stays the exact
 #: engine constant everywhere and is never translated or paraphrased.
 VERDICT_ZH = "相关性启发式，非因果结论"
+
+#: Shared wording for the "cannot measure" state, so the terminal summary
+#: and the HTML report never disagree about what a zero-window join means.
+NO_WINDOW_SCANNED = "没有扫描到任何窗口 / no window was scanned"
 
 # Chart palette — the same hues the page CSS gives proxy/outcome, so the
 # embedded PNG and the HTML read as one design.
@@ -98,18 +105,27 @@ def format_terminal_summary(
     gap_note = (
         "（结果流当日缺观测 / outcome not observed）" if aligned.gaps else ""
     )
+    scanned = windows_scanned(aligned, window)
     lines = [
         "ProxyDrift 背离审计 / divergence audit",
         f"  对齐 join        lag = {aligned.lag_days} 天/days, "
         f"已对齐决策日 joined decision days = {len(aligned.pairs)}",
         f"  覆盖缺口 gaps    {len(aligned.gaps)} 天/days{gap_note}",
-        f"  扫描窗口 windows {windows_scanned(aligned, window)}"
+        f"  扫描窗口 windows {scanned}"
         f"（window = {window} 天/days）",
         f"  亮旗 flags       {len(flags)}",
     ]
     if flags:
         for index, flag in enumerate(flags, start=1):
             lines.extend(_terminal_flag_lines(index, flag))
+    elif scanned == 0:
+        # Same conclusion as the HTML unmeasured card: zero scanned windows
+        # is an audit that measured nothing, not a "no flags" result.
+        lines.append(
+            f"  {NO_WINDOW_SCANNED} — 对齐后的决策日只有 {len(aligned.pairs)} 天，"
+            f"少于窗口 {window} 天；这不是「未发现背离」的结论，"
+            "请检查 --lag 与两条流的日期范围"
+        )
     else:
         lines.append(
             "  未亮旗 / no flags fired — "
@@ -252,9 +268,11 @@ def write_report(
 ) -> Path:
     """Write the self-contained HTML report to ``path`` (UTF-8) and return it.
 
-    Parent directories are created as needed; the file is written only
-    after the report is fully built, so a failed render never leaves a
-    partial report behind.
+    Parent directories are created as needed.  The HTML is rendered first,
+    written to a temporary file in the destination directory, flushed and
+    fsynced, and only then moved into place with ``os.replace`` — so an
+    interrupted or failed write raises while leaving any previous valid
+    report at ``path`` untouched.  The temporary file is removed on failure.
     """
     html_text = build_report_html(
         aligned,
@@ -269,7 +287,21 @@ def write_report(
     )
     report_path = Path(path)
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(html_text, encoding="utf-8")
+    handle_fd, temp_name = tempfile.mkstemp(
+        dir=report_path.parent,
+        prefix=f".{report_path.name}.",
+        suffix=".tmp",
+    )
+    temp_path = Path(temp_name)
+    try:
+        with os.fdopen(handle_fd, "w", encoding="utf-8") as handle:
+            handle.write(html_text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_path, report_path)
+    except BaseException:
+        temp_path.unlink(missing_ok=True)
+        raise
     return report_path
 
 
@@ -310,7 +342,7 @@ def _flags_body_html(
     if scanned == 0:
         return (
             '<article class="ok-card unmeasured">\n'
-            "<h3>没有扫描到任何窗口 / no window was scanned</h3>\n"
+            f"<h3>{NO_WINDOW_SCANNED}</h3>\n"
             f"<p>对齐后的决策日只有 {len(aligned.pairs)} 天，少于窗口 {window} 天——"
             "一次窗口都没有扫描，所以这不是「未发现背离」的结论。"
             "请检查 --lag 与两条流的日期范围，补齐结果流后重跑。</p>\n"
