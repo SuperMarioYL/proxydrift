@@ -8,11 +8,11 @@ body:
       value: |
         这份回报直接决定这个项目接下来做什么、以及要不要继续做——v0.1 之后的新功能，要等真实的自有数据回报才动手。
 
-        还没跑过？三步：
+        还没跑过？三步（在克隆后的仓库根目录执行）：
 
-        1. `uvx proxydrift demo` —— 60 秒内置回放，看一面旗怎么亮；
-        2. `proxydrift --show-template` —— 打印两条 CSV 的输入契约；
-        3. `proxydrift audit proxy.csv outcome.csv --lag 7` —— 跑你自己的两条流。
+        1. `uv run proxydrift demo` —— 60 秒内置回放，看一面旗怎么亮；
+        2. `uv run proxydrift --show-template` —— 打印两条 CSV 的输入契约；
+        3. `uv run proxydrift audit proxy.csv outcome.csv --lag 7` —— 跑你自己的两条流。
 
         没亮旗同样是有效回报，照填即可。旗标只是相关性线索（correlational heuristic — not a causal verdict），不是因果判定。
   - type: textarea

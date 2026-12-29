@@ -1,27 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="500" viewBox="0 0 360 500" data-palette="d5e656-96e76a-f6e3ac-2ae7789eba98" role="img">
+<style>
+  @keyframes flow { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
+  @keyframes pulse { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.55; } }
+  @keyframes barpulse { 0%, 100% { opacity: 0.78; } 50% { opacity: 0.98; } }
+  @keyframes dotpulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .flow { stroke-dasharray: 3 9; animation: flow 1.8s linear infinite; }
+  .pulse { animation: pulse 2.8s ease-in-out infinite; }
+  .barpulse { animation: barpulse 2.6s ease-in-out infinite; }
+  .dotpulse { animation: dotpulse 2.4s ease-in-out infinite; }
+  .blink { animation: blink 1.2s steps(1, end) infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .flow, .pulse, .barpulse, .dotpulse, .blink { animation: none; }
+  }
+</style>
 <rect width="360" height="500" fill="#090c0d"/>
+<rect x="12" y="16" width="336" height="468" rx="14" fill="none" stroke="#363c1d" stroke-width="1.5" opacity="0.8"/>
 <text x="24" y="42" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#afb9a8">proxy decisions (top)</text>
 <text x="24" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#afb9a8">outcome shifted by lag (bottom)</text>
-<rect x="24" y="90" width="60" height="48" rx="6" fill="#121717" stroke="#363c1d" stroke-width="2"/>
+<rect x="24" y="92" width="60" height="46" rx="6" fill="#121717" stroke="#363c1d" stroke-width="2"/>
 <text x="54" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#afb9a8" text-anchor="middle">t1</text>
-<rect x="108" y="90" width="60" height="48" rx="6" fill="#121717" stroke="#363c1d" stroke-width="2"/>
+<rect x="108" y="92" width="60" height="46" rx="6" fill="#121717" stroke="#363c1d" stroke-width="2"/>
 <text x="138" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#afb9a8" text-anchor="middle">t2</text>
-<rect x="192" y="90" width="60" height="48" rx="6" fill="#121717" stroke="#363c1d" stroke-width="2"/>
+<rect x="192" y="92" width="60" height="46" rx="6" fill="#121717" stroke="#363c1d" stroke-width="2"/>
 <text x="222" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#afb9a8" text-anchor="middle">t3</text>
-<rect x="276" y="90" width="60" height="48" rx="6" fill="#121717" stroke="#363c1d" stroke-width="2"/>
+<rect x="276" y="92" width="60" height="46" rx="6" fill="#121717" stroke="#363c1d" stroke-width="2"/>
 <text x="306" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#afb9a8" text-anchor="middle">t4</text>
-<rect x="24" y="240" width="60" height="48" rx="6" fill="#131713" stroke="#96e76a" stroke-width="2"/>
+<rect x="24" y="242" width="60" height="46" rx="6" fill="#131713" stroke="#96e76a" stroke-width="2"/>
 <text x="54" y="270" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#96e76a" text-anchor="middle">t+7</text>
-<rect x="108" y="240" width="60" height="48" rx="6" fill="#131713" stroke="#96e76a" stroke-width="2"/>
+<rect x="108" y="242" width="60" height="46" rx="6" fill="#131713" stroke="#96e76a" stroke-width="2"/>
 <text x="138" y="270" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#96e76a" text-anchor="middle">t+7</text>
-<rect x="192" y="240" width="60" height="48" rx="6" fill="none" stroke="#363c1d" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="192" y="242" width="60" height="46" rx="6" fill="none" stroke="#363c1d" stroke-width="2" stroke-dasharray="4 4"/>
 <text x="222" y="270" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#afb9a8" text-anchor="middle">gap</text>
-<rect x="276" y="240" width="60" height="48" rx="6" fill="none" stroke="#363c1d" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="276" y="242" width="60" height="46" rx="6" fill="none" stroke="#363c1d" stroke-width="2" stroke-dasharray="4 4"/>
 <text x="306" y="270" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#afb9a8" text-anchor="middle">gap</text>
-<path d="M 54 140 C 54 175, 54 200, 54 236" fill="none" stroke="#d5e656" stroke-width="2" opacity="0.85"/>
-<path d="M 138 140 C 138 175, 138 200, 138 236" fill="none" stroke="#d5e656" stroke-width="2" opacity="0.85"/>
-<text x="180" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#d5e656" text-anchor="middle">lag_days = 7</text>
-<text x="180" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#afb9a8" text-anchor="middle">t → t + 7 d</text>
+<path d="M 54 138 L 54 242" fill="none" stroke="#d5e656" stroke-width="2" opacity="0.45"/>
+<path d="M 54 138 L 54 242" fill="none" stroke="#d5e656" stroke-width="2" opacity="0.95" class="flow" stroke-dasharray="3 9"/>
+<path d="M 138 138 L 138 242" fill="none" stroke="#d5e656" stroke-width="2" opacity="0.45"/>
+<path d="M 138 138 L 138 242" fill="none" stroke="#d5e656" stroke-width="2" opacity="0.95" class="flow" stroke-dasharray="3 9"/>
+<text x="166" y="188" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#d5e656">lag_days = 7</text>
+<text x="166" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#afb9a8">t → t + 7 d</text>
 <text x="24" y="340" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#fdf9ee">no interpolation —</text>
 <text x="24" y="366" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#fdf9ee">gaps stay gaps</text>
 <text x="24" y="410" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#afb9a8">missing outcome days are</text>

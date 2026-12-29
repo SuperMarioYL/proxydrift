@@ -1,26 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="500" viewBox="0 0 360 500" data-palette="d5e656-96e76a-f6e3ac-2ae7789eba98" role="img">
+<style>
+  @keyframes flow { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
+  @keyframes pulse { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.55; } }
+  @keyframes barpulse { 0%, 100% { opacity: 0.78; } 50% { opacity: 0.98; } }
+  @keyframes dotpulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .flow { stroke-dasharray: 3 9; animation: flow 1.8s linear infinite; }
+  .pulse { animation: pulse 2.8s ease-in-out infinite; }
+  .barpulse { animation: barpulse 2.6s ease-in-out infinite; }
+  .dotpulse { animation: dotpulse 2.4s ease-in-out infinite; }
+  .blink { animation: blink 1.2s steps(1, end) infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .flow, .pulse, .barpulse, .dotpulse, .blink { animation: none; }
+  }
+</style>
 <rect width="360" height="500" fill="#fefef9"/>
+<rect x="12" y="16" width="336" height="468" rx="14" fill="none" stroke="#f3f7cb" stroke-width="1.5" opacity="0.8"/>
 <text x="24" y="36" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6d7869">suspect ranking · by proxy mass</text>
 <text x="24" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6d7869">inside the flagged window</text>
-<text x="24" y="100" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#252a1c">title_shock</text>
-<text x="336" y="100" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6d7869" text-anchor="end">0.92</text>
-<rect x="24" y="112" width="288" height="14" rx="4" fill="#fcfdf3"/>
-<rect x="24" y="112" width="264" height="14" rx="4" fill="#717a2e" opacity="0.85"/>
-<text x="24" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#252a1c">topic_pileup</text>
-<text x="336" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6d7869" text-anchor="end">0.71</text>
-<rect x="24" y="190" width="288" height="14" rx="4" fill="#fcfdf3"/>
-<rect x="24" y="190" width="204" height="14" rx="4" fill="#717a2e" opacity="0.85"/>
-<text x="24" y="256" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#252a1c">emoji_bait</text>
-<text x="336" y="256" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6d7869" text-anchor="end">0.58</text>
-<rect x="24" y="268" width="288" height="14" rx="4" fill="#fcfdf3"/>
-<rect x="24" y="268" width="167" height="14" rx="4" fill="#717a2e" opacity="0.85"/>
-<text x="24" y="334" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#252a1c">digest_static</text>
-<text x="336" y="334" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6d7869" text-anchor="end">0.21</text>
-<rect x="24" y="346" width="288" height="14" rx="4" fill="#fcfdf3"/>
-<rect x="24" y="346" width="60" height="14" rx="4" fill="#f3f7cb" opacity="0.85"/>
-<text x="24" y="412" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#252a1c">reply_longtail</text>
-<text x="336" y="412" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6d7869" text-anchor="end">0.12</text>
-<rect x="24" y="424" width="288" height="14" rx="4" fill="#fcfdf3"/>
-<rect x="24" y="424" width="34" height="14" rx="4" fill="#f3f7cb" opacity="0.85"/>
-<text x="24" y="480" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#7e7458">top 3 named by the flag</text>
+<text x="24" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#252a1c">title_shock</text>
+<text x="336" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6d7869" text-anchor="end">34%</text>
+<rect x="24" y="122" width="288" height="16" rx="4" fill="#fcfdf3"/>
+<rect x="24" y="122" width="288" height="16" rx="4" fill="#717a2e" opacity="0.85" class="barpulse"/>
+<text x="24" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#252a1c">topic_pileup</text>
+<text x="336" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6d7869" text-anchor="end">27%</text>
+<rect x="24" y="222" width="288" height="16" rx="4" fill="#fcfdf3"/>
+<rect x="24" y="222" width="229" height="16" rx="4" fill="#717a2e" opacity="0.85" class="barpulse"/>
+<text x="24" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#252a1c">emoji_bait</text>
+<text x="336" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6d7869" text-anchor="end">20%</text>
+<rect x="24" y="322" width="288" height="16" rx="4" fill="#fcfdf3"/>
+<rect x="24" y="322" width="169" height="16" rx="4" fill="#717a2e" opacity="0.85" class="barpulse"/>
+<line x1="24" y1="384" x2="336" y2="384" stroke="#f3f7cb" stroke-width="1"/>
+<text x="24" y="424" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#7e7458">top 3 named by the flag</text>
+<text x="24" y="450" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#6d7869">shares of flagged-window proxy mass</text>
 </svg>

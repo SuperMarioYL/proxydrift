@@ -161,8 +161,8 @@
       "en": "Verdicts are correlational heuristics, never causal conclusions — code-stamped, not disclaimer boilerplate."
     },
     {
-      "zh": "只做离线批处理 CSV/JSONL；没有实时流接入、没有 Web 面板（报告是自包含 HTML）。",
-      "en": "Offline batch CSV/JSONL only — no streaming ingestion, no web dashboard (the report is self-contained HTML)."
+      "zh": "只做离线批处理 CSV；没有实时流接入、没有 Web 面板（报告是自包含 HTML）。",
+      "en": "Offline batch CSV only — no streaming ingestion, no web dashboard (the report is self-contained HTML)."
     },
     {
       "zh": "硬性前提：你需要同时拥有代理决策流与可按日期 join 的延迟真实结果流；没有结果流就没有 oracle。",

@@ -8,15 +8,13 @@
 
 <img src="https://readme-typing-svg.demolab.com?font=Noto+Sans+SC&size=18&pause=1200&color=2563EB&center=true&vCenter=true&random=false&width=560&lines=proxy+%E2%86%91+%E4%BA%92%E5%8A%A8%E9%87%8F%E4%B8%80%E8%B7%AF%E4%B8%8A%E6%B6%A8;outcome+%E2%86%93+7%E6%97%A5%E5%85%B3%E6%B3%A8%E8%BD%AC%E5%8C%96%E6%8C%81%E7%BB%AD%E4%B8%8B%E6%B2%89;lag+%3D+7d+%E6%89%8D%E7%9C%8B%E5%BE%97%E8%A7%81%E7%9C%9F%E7%9B%B8;ProxyDrift+%E5%9C%A8%E8%83%8C%E7%A6%BB%E7%AA%97%E5%8F%A3%E4%BA%AE%E6%97%97" alt="proxy ↑ 互动量一路上涨; outcome ↓ 7 日关注转化持续下沉; lag = 7d 才看得见真相; ProxyDrift 在背离窗口亮旗" />
 
-[![PyPI](https://img.shields.io/pypi/v/proxydrift.svg)](https://pypi.org/project/proxydrift/)
-[![Python](https://img.shields.io/pypi/pyversions/proxydrift.svg)](https://pypi.org/project/proxydrift/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563eb.svg)](./LICENSE)
 [![CI](https://github.com/SuperMarioYL/proxydrift/actions/workflows/ci.yml/badge.svg)](https://github.com/SuperMarioYL/proxydrift/actions/workflows/ci.yml)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://docs.astral.sh/uv/)
 
 ProxyDrift 把 Agent 决策流与延迟到达的真实结果流做 **lag 对齐 join**，在「代理上行 + 结果下行 + 反相关」的滚动窗口立刻亮旗——像 OpenAI 监控内部 Coding Agents 那样的问题意识，但任何团队都能对自己的两条数据流跑，审计叙事可选接国产模型 GLM 与 DeepSeek。
 
-[快速开始](#quickstart) · [演示](#demo) · [工作原理](#how) · [付费与托管版](#pricing) · [Gitee 镜像](https://gitee.com/SuperMarioYL/proxydrift)
+[快速开始](#quickstart) · [演示](#demo) · [工作原理](#how) · [付费与托管版](#pricing)
 
 </div>
 
@@ -93,7 +91,7 @@ pip install -e .
 proxydrift demo
 ```
 
-国内网络可用 [Gitee 镜像](https://gitee.com/SuperMarioYL/proxydrift) 克隆；同样走上面的源码安装路径。PyPI 发布后，`uvx proxydrift demo` / `pip install proxydrift` 才会作为更短的安装方式可用。
+当前只支持从源码安装（上面的方式一 / 方式二）；PyPI 尚未发布，`uvx proxydrift demo` / `pip install proxydrift` 暂不可用。
 
 <h2 id="quickstart"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLXJvY2tldCIKPgogIDxwYXRoIHN0cm9rZT0ibm9uZSIgZD0iTTAgMGgyNHYyNEgweiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik00IDEzYTggOCAwIDAgMSA3IDdhNiA2IDAgMCAwIDMgLTVhOSA5IDAgMCAwIDYgLThhMyAzIDAgMCAwIC0zIC0zYTkgOSAwIDAgMCAtOCA2YTYgNiAwIDAgMCAtNSAzIiAvPgogIDxwYXRoIGQ9Ik03IDE0YTYgNiAwIDAgMCAtMyA2YTYgNiAwIDAgMCA2IC0zIiAvPgogIDxwYXRoIGQ9Ik0xNSA5bS0xIDBhMSAxIDAgMSAwIDIgMGExIDEgMCAxIDAgLTIgMCIgLz4KPC9zdmc+" width="22" alt="" /> 快速开始（10 分钟） / Quickstart</h2>
 

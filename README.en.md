@@ -8,15 +8,13 @@
 
 <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=17&pause=1200&color=2563EB&center=true&vCenter=true&random=false&width=560&lines=proxy+%E2%86%91+interactions+climbing;outcome+%E2%86%93+7-day+conversion+sinking;lag+%3D+7d+before+truth+arrives;ProxyDrift+flags+the+divergence+window" alt="proxy ↑ interactions climbing; outcome ↓ 7-day conversion sinking; lag = 7d before truth arrives; ProxyDrift flags the divergence window" />
 
-[![PyPI](https://img.shields.io/pypi/v/proxydrift.svg)](https://pypi.org/project/proxydrift/)
-[![Python](https://img.shields.io/pypi/pyversions/proxydrift.svg)](https://pypi.org/project/proxydrift/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563eb.svg)](./LICENSE)
 [![CI](https://github.com/SuperMarioYL/proxydrift/actions/workflows/ci.yml/badge.svg)](https://github.com/SuperMarioYL/proxydrift/actions/workflows/ci.yml)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://docs.astral.sh/uv/)
 
 ProxyDrift runs a **lag-aware time join** between your agent's decision stream and the delayed ground-truth outcome stream, and flags the rolling windows where the proxy climbs, the outcome sinks, and the two anti-correlate — the failure class OpenAI monitors its internal coding agents for, built as one command any team can run on their own two data streams, with an optional audit narrative from GLM or DeepSeek.
 
-[Quickstart](#quickstart) · [Demo](#demo) · [How it works](#how) · [Pricing](#pricing) · [Gitee mirror](https://gitee.com/SuperMarioYL/proxydrift)
+[Quickstart](#quickstart) · [Demo](#demo) · [How it works](#how) · [Pricing](#pricing)
 
 </div>
 
@@ -93,7 +91,7 @@ pip install -e .
 proxydrift demo
 ```
 
-A [Gitee mirror](https://gitee.com/SuperMarioYL/proxydrift) is available for cloning from mainland China; the same source install works from either host. Once the package is published on PyPI, `uvx proxydrift demo` and `pip install proxydrift` will work as shorter shortcuts.
+Only source installation (Option 1 / Option 2 above) is available today; there is no PyPI release yet, so `uvx proxydrift demo` and `pip install proxydrift` are not available.
 
 <h2 id="quickstart"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLXJvY2tldCIKPgogIDxwYXRoIHN0cm9rZT0ibm9uZSIgZD0iTTAgMGgyNHYyNEgweiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik00IDEzYTggOCAwIDAgMSA3IDdhNiA2IDAgMCAwIDMgLTVhOSA5IDAgMCAwIDYgLThhMyAzIDAgMCAwIC0zIC0zYTkgOSAwIDAgMCAtOCA2YTYgNiAwIDAgMCAtNSAzIiAvPgogIDxwYXRoIGQ9Ik03IDE0YTYgNiAwIDAgMCAtMyA2YTYgNiAwIDAgMCA2IC0zIiAvPgogIDxwYXRoIGQ9Ik0xNSA5bS0xIDBhMSAxIDAgMSAwIDIgMGExIDEgMCAxIDAgLTIgMCIgLz4KPC9zdmc+" width="22" alt="" /> Quickstart</h2>
 
