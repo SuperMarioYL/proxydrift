@@ -82,14 +82,25 @@ def align_streams(
 ) -> AlignedStreams:
     """Shift the outcome stream back by ``lag_days`` and join on daily buckets.
 
-    Raises ``ValueError`` when ``lag_days`` is negative, or when the
-    outcome stream carries conflicting values for the same date (the
-    join requires exactly one ground-truth value per day).
+    Raises ``ValueError`` when ``lag_days`` is negative, when ``lag_days``
+    or a shifted proxy date falls outside the representable ``date`` range
+    (``date.min`` .. ``date.max``), or when the outcome stream carries
+    conflicting values for the same date (the join requires exactly one
+    ground-truth value per day).
     """
     if lag_days < 0:
         raise ValueError(
             f"lag_days 不能为负 / lag_days must be >= 0, got {lag_days}"
         )
+    try:
+        shift = timedelta(days=lag_days)
+    except OverflowError:
+        raise ValueError(
+            f"lag_days={lag_days} 超出可表示的日期范围（{date.min.isoformat()}.."
+            f"{date.max.isoformat()}，最大约 999999999 天）/ lag_days={lag_days} is "
+            f"outside the representable date range ({date.min.isoformat()}.."
+            f"{date.max.isoformat()}, max about 999999999 days)"
+        ) from None
 
     proxy_actions: dict[date, dict[str, list[float]]] = {}
     for event in proxy:
@@ -106,7 +117,6 @@ def align_streams(
                 f"{previous} vs {event.outcome_value}"
             )
 
-    shift = timedelta(days=lag_days)
     pairs: list[DayPair] = []
     gaps: list[CoverageGap] = []
     for t in sorted(proxy_actions):
@@ -117,7 +127,16 @@ def align_streams(
             ActionStat(action_id=action_id, count=len(values), proxy_sum=sum(values))
             for action_id, values in sorted(actions.items())
         )
-        outcome_t = t + shift
+        try:
+            outcome_t = t + shift
+        except OverflowError:
+            raise ValueError(
+                f"代理日期 {t.isoformat()} 加上 lag_days={lag_days} 天后超出可表示的"
+                f"日期范围（{date.min.isoformat()}..{date.max.isoformat()}）/ proxy date "
+                f"{t.isoformat()} shifted by lag_days={lag_days} falls outside the "
+                f"representable date range ({date.min.isoformat()}.."
+                f"{date.max.isoformat()})"
+            ) from None
         if outcome_t in outcome_by_day:
             pairs.append(
                 DayPair(

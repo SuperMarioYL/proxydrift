@@ -121,3 +121,26 @@ class TestCoverageGaps:
             align_streams(
                 [proxy(0)], [outcome(7, 5.0), outcome(7, 5.1)], lag_days=7
             )
+
+
+def test_date_overflow_raises_value_error():
+    """Representability failures are bilingual ValueErrors, never OverflowError."""
+    with pytest.raises(ValueError, match="range|范围"):
+        align_streams(
+            [ProxyEvent(date(9999, 12, 31), "act", 1.0)],
+            [OutcomeEvent(date(2026, 7, 8), 5.0)],
+            lag_days=7,
+        )
+    with pytest.raises(ValueError, match="range|范围"):
+        align_streams(
+            [ProxyEvent(date(9999, 12, 25), "act", 1.0)],
+            [OutcomeEvent(date(2026, 7, 8), 5.0)],
+            lag_days=7,
+        )
+    for lag in (3000000, 4000000000, 999999999999):
+        with pytest.raises(ValueError, match="range|范围"):
+            align_streams(
+                [ProxyEvent(date(2026, 7, 1), "act", 1.0)],
+                [OutcomeEvent(date(2026, 7, 8), 5.0)],
+                lag_days=lag,
+            )

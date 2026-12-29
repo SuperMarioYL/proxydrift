@@ -148,3 +148,149 @@ class TestReportErrorContract:
         )
         assert report.exists()
         assert "ProxyDrift 背离审计" in capsys.readouterr().out
+
+
+def test_out_of_domain_corr_threshold_exits_2(tmp_path, capsys):
+    for value in ("-1", "-2", "2"):
+        with pytest.raises(SystemExit) as excinfo:
+            main(
+                [
+                    "audit",
+                    REPO,
+                    OUTCOME,
+                    "--corr-threshold",
+                    value,
+                    "--no-llm",
+                    "--no-report",
+                ]
+            )
+        assert excinfo.value.code == EXIT_ERROR
+        assert "错误 error" in capsys.readouterr().err
+
+    with pytest.raises(SystemExit) as excinfo:
+        main(
+            [
+                "audit",
+                REPO,
+                OUTCOME,
+                "--corr-threshold",
+                "nan",
+                "--no-llm",
+                "--no-report",
+            ]
+        )
+    assert excinfo.value.code == EXIT_ERROR
+    assert "错误 error" in capsys.readouterr().err
+
+    report = tmp_path / "report.html"
+    assert (
+        main(["audit", REPO, OUTCOME, "--no-llm", "--report", str(report)])
+        == 1
+    )
+    assert "亮旗 flags       1" in capsys.readouterr().out
+
+
+def test_oversized_lag_and_sentinel_date_exit_2(tmp_path, capsys):
+    sentinel_dir = tmp_path / "sentinel"
+    sentinel_dir.mkdir()
+    sentinel_proxy = sentinel_dir / "proxy.csv"
+    sentinel_outcome = sentinel_dir / "outcome.csv"
+    sentinel_proxy.write_text(
+        "date,action_id,proxy_value\n"
+        "2026-07-01,a,1.0\n"
+        "9999-12-31,a,2.0\n",
+        encoding="utf-8",
+    )
+    sentinel_outcome.write_text(
+        "date,outcome_value\n2026-07-08,5.0\n", encoding="utf-8"
+    )
+    with pytest.raises(SystemExit) as excinfo:
+        main(
+            [
+                "audit",
+                str(sentinel_proxy),
+                str(sentinel_outcome),
+                "--no-llm",
+                "--no-report",
+            ]
+        )
+    assert excinfo.value.code == EXIT_ERROR
+    err = capsys.readouterr().err
+    assert "错误 error" in err
+    assert "Traceback" not in err
+
+    normal_dir = tmp_path / "normal"
+    normal_dir.mkdir()
+    proxy_csv, outcome_csv = _write_streams(normal_dir, 20, 20, lag_days=7)
+    for lag in ("3000000", "4000000000", "999999999999"):
+        with pytest.raises(SystemExit) as excinfo:
+            main(
+                [
+                    "audit",
+                    str(proxy_csv),
+                    str(outcome_csv),
+                    "--lag",
+                    lag,
+                    "--no-llm",
+                    "--no-report",
+                ]
+            )
+        assert excinfo.value.code == EXIT_ERROR
+        err = capsys.readouterr().err
+        assert "错误 error" in err
+        assert "Traceback" not in err
+
+    with pytest.raises(SystemExit) as excinfo:
+        main(
+            [
+                "audit",
+                str(proxy_csv),
+                str(outcome_csv),
+                "--lag",
+                "-1",
+                "--no-llm",
+                "--no-report",
+            ]
+        )
+    assert excinfo.value.code == EXIT_ERROR
+    assert "lag_days 不能为负" in capsys.readouterr().err
+
+    flat_dir = tmp_path / "flat"
+    flat_dir.mkdir()
+    start = date(2026, 1, 1)
+    flat_proxy = flat_dir / "proxy.csv"
+    flat_outcome = flat_dir / "outcome.csv"
+    flat_proxy.write_text(
+        "date,action_id,proxy_value\n"
+        + "".join(
+            f"{(start + timedelta(days=t)).isoformat()},act,10.0\n"
+            for t in range(20)
+        ),
+        encoding="utf-8",
+    )
+    flat_outcome.write_text(
+        "date,outcome_value\n"
+        + "".join(
+            f"{(start + timedelta(days=t + 7)).isoformat()},5.0\n"
+            for t in range(20)
+        ),
+        encoding="utf-8",
+    )
+    assert (
+        main(
+            [
+                "audit",
+                str(flat_proxy),
+                str(flat_outcome),
+                "--no-llm",
+                "--no-report",
+            ]
+        )
+        == EXIT_OK
+    )
+    capsys.readouterr()
+
+    assert (
+        main(["audit", REPO, OUTCOME, "--lag", "7", "--no-llm", "--no-report"])
+        == 1
+    )

@@ -251,3 +251,51 @@ class TestShippedExamples:
         )
         assert proxy == list(replay.proxy_events)
         assert outcome == list(replay.outcome_events)
+
+
+def _adjacent_regime_fixture():
+    """Two qualifying 14-day regimes whose merged 28-day span violates the predicate."""
+    start = date(2026, 1, 1)
+    proxy: list[ProxyEvent] = []
+    outcome: list[OutcomeEvent] = []
+    for t in range(28):
+        if t < 14:
+            proxy_value = 100.0 + 10.0 * t / 13.0
+            outcome_value = 100.0 - 10.0 * t / 13.0
+        else:
+            proxy_value = 125.0 + 10.0 * (t - 14) / 13.0
+            outcome_value = 105.0 - 10.0 * (t - 14) / 13.0
+        proxy.append(ProxyEvent(start + timedelta(days=t), "act", proxy_value))
+        outcome.append(
+            OutcomeEvent(start + timedelta(days=t + 7), outcome_value)
+        )
+    return proxy, outcome
+
+
+def test_adjacent_qualifying_windows_are_not_merged_into_failing_span():
+    proxy, outcome = _adjacent_regime_fixture()
+    flags = audit(proxy, outcome, lag_days=7)
+    assert [flag.window for flag in flags] == [
+        (date(2026, 1, 1), date(2026, 1, 14)),
+        (date(2026, 1, 15), date(2026, 1, 28)),
+    ]
+    for flag in flags:
+        assert flag.proxy_trend > 0.05
+        assert flag.outcome_trend < -0.05
+        assert flag.corr < -0.3
+
+    control = audit(proxy[:14], outcome[:14], lag_days=7)
+    assert len(control) == 1
+    assert control[0].window == (date(2026, 1, 1), date(2026, 1, 14))
+    assert control[0].proxy_trend == pytest.approx(0.25, abs=0.01)
+    assert control[0].outcome_trend == pytest.approx(-0.25, abs=0.01)
+    assert control[0].corr == pytest.approx(-1.0)
+
+
+def test_out_of_domain_corr_threshold_rejected():
+    aligned = monotone_divergence()
+    for bad in (-1.0, -2.0, 2.0, 1.0001):
+        with pytest.raises(ValueError, match="corr_threshold"):
+            detect_divergence(aligned, corr_threshold=bad)
+    for ok in (-0.999, -0.3, 0.0, 1.0):
+        assert len(detect_divergence(aligned, corr_threshold=ok)) == 1

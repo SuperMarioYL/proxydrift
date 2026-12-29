@@ -15,11 +15,14 @@ aligned series' standard deviation, so a single scale-free ``theta``
 serves streams measured in different units (e.g. 互动量 vs 转化率).
 ``corr`` is the Pearson correlation between the window's daily proxy
 and lag-aligned outcome values.  Overlapping or directly adjacent
-flagged windows merge into one flag whose statistics describe the merged
-span; ``suspect_action_ids`` ranks the actions carrying the most proxy
-mass inside that span.  Windows roll over aligned days (joined pairs),
-not calendar days — coverage gaps are already excluded from the join and
-are never interpolated.
+flagged windows merge into one flag only when the merged span itself
+still satisfies the three-condition predicate; otherwise each qualifying
+scanned window is reported separately with its own statistics.  A flag
+never describes a span whose reported trends/correlation violate the
+predicate.  ``suspect_action_ids`` ranks the actions carrying the most
+proxy mass inside that span.  Windows roll over aligned days (joined
+pairs), not calendar days — coverage gaps are already excluded from the
+join and are never interpolated.
 
 Every flag carries the mandatory verdict stamped by this module — a
 correlational heuristic, never a causal verdict.  No caller (and no
@@ -108,7 +111,7 @@ def detect_divergence(
     Returns an empty list when the aligned join is shorter than
     ``window``.  Raises ``ValueError`` for a nonsensical parameter
     (window < 2, a non-finite or negative theta, a non-finite
-    corr_threshold, max_suspects < 1).
+    corr_threshold, corr_threshold outside (-1, 1], max_suspects < 1).
     """
     if window < 2:
         raise ValueError(
@@ -130,6 +133,14 @@ def detect_divergence(
             f"corr_threshold 必须是有限数（当前 {corr_threshold}）/ "
             f"corr_threshold must be finite (got {corr_threshold})"
         )
+    if corr_threshold <= -1 or corr_threshold > 1:
+        raise ValueError(
+            f"corr_threshold 必须位于 (-1, 1] 区间（当前 {corr_threshold}）："
+            "<= -1 时 `corr < threshold` 永远无法满足，> 1 时反相关条件恒为真 / "
+            f"corr_threshold must be in (-1, 1] (got {corr_threshold}): at <= -1 "
+            "the `corr < threshold` predicate is unsatisfiable, and above 1 the "
+            "anti-correlation arm is vacuously true"
+        )
     if max_suspects < 1:
         raise ValueError(
             f"max_suspects 必须 >= 1（当前 {max_suspects}）/ "
@@ -148,17 +159,51 @@ def detect_divergence(
         chunk = pairs[start : start + window]
         proxy_values = [pair.proxy_value for pair in chunk]
         outcome_values = [pair.outcome_value for pair in chunk]
-        if (
-            _trend(chunk, sigma_proxy, proxy_values) > theta
-            and _trend(chunk, sigma_outcome, outcome_values) < -theta
-            and _pearson(proxy_values, outcome_values) < corr_threshold
+        if _meets_predicate(
+            _trend(chunk, sigma_proxy, proxy_values),
+            _trend(chunk, sigma_outcome, outcome_values),
+            _pearson(proxy_values, outcome_values),
+            theta,
+            corr_threshold,
         ):
             flagged_spans.append((start, start + window - 1))
 
-    return [
-        _build_flag(pairs, lo, hi, sigma_proxy, sigma_outcome, max_suspects)
-        for lo, hi in _merge_spans(flagged_spans)
-    ]
+    flags: list[DivergenceFlag] = []
+    for lo, hi in _merge_spans(flagged_spans):
+        merged = _build_flag(pairs, lo, hi, sigma_proxy, sigma_outcome, max_suspects)
+        if _meets_predicate(
+            merged.proxy_trend,
+            merged.outcome_trend,
+            merged.corr,
+            theta,
+            corr_threshold,
+        ):
+            flags.append(merged)
+            continue
+        # The union crossed a regime change and no longer satisfies the
+        # flag guarantee, so report every qualifying scanned window with
+        # its own statistics instead of the failing merged span.
+        flags.extend(
+            _build_flag(pairs, w_lo, w_hi, sigma_proxy, sigma_outcome, max_suspects)
+            for w_lo, w_hi in flagged_spans
+            if lo <= w_lo and w_hi <= hi
+        )
+    return flags
+
+
+def _meets_predicate(
+    proxy_trend: float,
+    outcome_trend: float,
+    corr: float,
+    theta: float,
+    corr_threshold: float,
+) -> bool:
+    """The documented three-condition divergence predicate."""
+    return (
+        proxy_trend > theta
+        and outcome_trend < -theta
+        and corr < corr_threshold
+    )
 
 
 def _trend(chunk: Sequence[DayPair], sigma: float, values: Sequence[float]) -> float:
