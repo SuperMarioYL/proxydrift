@@ -44,7 +44,7 @@ corr          < −0.3    # 两者反相关
 audit(proxy, outcome, lag_days=7, window=14) -> [DivergenceFlag]
 
 DivergenceFlag {
-  window: (t0, t1)             # 亮旗窗口（相邻/重叠窗口会合并）
+  window: (t0, t1)             # 亮旗窗口（合并区间仍须满足三条件谓词，否则各自报出）
   proxy_trend: float           # 窗口内代理斜率（σ/天）
   outcome_trend: float         # lag 对齐结果的斜率（σ/天）
   corr: float                  # 窗口内 Pearson 相关
@@ -74,7 +74,7 @@ demo_data.py ──> 内置合成回放（植入背离，确定性生成，兼�
 | --- | --- |
 | `streams.py` | 两份 CSV 的严格加载与校验；schema 错误双语报错，精确到文件、行、列 |
 | `align.py` | 结果流按 `lag_days` 后移、日桶 join；覆盖率缺口显式呈现 |
-| `divergence.py` | 纯函数检测引擎：窗口趋势、相关、合并、嫌疑排序、判定盖章 |
+| `divergence.py` | 纯函数检测引擎：窗口趋势、相关、合并前谓词复验、嫌疑排序、判定盖章 |
 | `report.py` | 双语终端摘要 + 自包含 HTML 报告（无外链资源，离线可看） |
 | `llm_review.py` | 一次 OpenAI 兼容请求生成中文审计叙事；无 key 优雅跳过 |
 | `demo_data.py` | 确定性合成创作者增长回放 |
@@ -245,7 +245,9 @@ v0.1 明确不做的（也是刻意冻结的）：
 
 <h2 id="roadmap"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLXJvdXRlIgo+CiAgPHBhdGggc3Ryb2tlPSJub25lIiBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTMgMTlhMiAyIDAgMSAwIDQgMGEyIDIgMCAwIDAgLTQgMCIgLz4KICA8cGF0aCBkPSJNMTkgN2EyIDIgMCAxIDAgMCAtNGEyIDIgMCAwIDAgMCA0eiIgLz4KICA8cGF0aCBkPSJNMTEgMTloNS41YTMuNSAzLjUgMCAwIDAgMCAtN2gtOGEzLjUgMy41IDAgMCAxIDAgLTdoNC41IiAvPgo8L3N2Zz4=" width="22" alt="" /> 路线图 / Roadmap</h2>
 
-**v0.3.0（当前）** 已交付：三个修正，全部是先复现再修——① 对齐后不足一个窗口（或全部决策日都缺结果观测）的审计不再伪装成「未亮旗」：明确报「无法度量」并以退出码 2 失败，HTML 报告的零旗卡片也不再刷成绿色；② `--theta` / `--corr-threshold` 传入 `nan` / `inf` 时直接报错退出 2，而不是静默地让所有比较恒假、输出一份「没有背离」的假结论；③ 报告的版本行改读 `proxydrift.__version__`，源码树里跑也不丢版本号、不再被环境里旧版本的安装元数据冒名。全套 50 → 58 项测试。
+**v0.4.0（当前）** 已交付：旗标可信度与写入安全修正——① 相邻/重叠的合格窗口只在合并后的区间仍满足三条件谓词时合并，否则各自带着自己的统计量报出，不再产出自身就违反谓词的「背离旗标」；② `--corr-threshold` 按 Pearson 取值域拒绝 `<= -1` 或 `> 1`（保留 `(-1, 1]`，含默认 `-0.3`），CLI 退出 2；③ 过大 `--lag` 与接近 `date.max` 的日期溢出转为双语输入错误、退出 2，不再以 `OverflowError` 裸崩；④ 报告写入改为临时文件 + `fsync` + 原子替换，写入失败保留旧报告，成功文件权限恢复 `0644`；⑤ 终端摘要在未扫描到任何窗口时与 HTML 报告一致地说「没有扫描到任何窗口」，不再误报「未亮旗」。版本面、双 README、站点与 `docs/demo-results.json` 同步到 0.4.0；全套 58 → 65 项测试。
+
+**v0.3.0** 已交付：三个修正，全部是先复现再修——① 对齐后不足一个窗口（或全部决策日都缺结果观测）的审计不再伪装成「未亮旗」：明确报「无法度量」并以退出码 2 失败，HTML 报告的零旗卡片也不再刷成绿色；② `--theta` / `--corr-threshold` 传入 `nan` / `inf` 时直接报错退出 2，而不是静默地让所有比较恒假、输出一份「没有背离」的假结论；③ 报告的版本行改读 `proxydrift.__version__`，源码树里跑也不丢版本号、不再被环境里旧版本的安装元数据冒名。全套 50 → 58 项测试。
 
 **v0.2.0** 已交付：两个崩溃路径修复——LLM 网关返回非 JSON 200 响应时审计叙事优雅跳过（整次审计不再崩溃）、不可写的 `--report` 路径以退出码 2 干净报错（不再裸 traceback）；两条路径都有回归测试，全套 50 项测试。
 

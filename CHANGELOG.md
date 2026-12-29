@@ -2,6 +2,30 @@
 
 本项目所有显著变更都记录在此文件。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.4.0] - 2026-12-29
+
+旗标可信度与写入安全版本：每条报出的旗标都重新满足文档化的三条件谓词，越界阈值与日期溢出走既有的双语输入错误路径，报告写入原子化且成品保持 0644 可读权限；版本面、README、站点与可复现演示记录同步到 0.4.0。
+
+### Fixed
+
+- `divergence`：相邻或重叠的合格窗口此前一律合并，`_build_flag` 又在合并后的区间重算统计量，导致合并区间跨越状态切换时，报出的旗标自身趋势/相关不满足文档化的三条件谓词（复现：28 天相邻窗口分别合格，合并后报出 `outcome_trend +0.02`、`corr +0.42` 的「背离旗标」并以退出码 1 结束）。现在每个合并区间先复验三条件谓词；不满足时改为分别报出每个合格扫描窗口及其自身统计量。重叠窗口去重、单窗口旗标、内置示例的植入旗标与默认阈值/退出码均不变。
+- `divergence`：`--corr-threshold` 只校验有限性，传入 `-1` / `-2` 时 `corr < threshold` 恒假、审计静默报「未亮旗」并退出 0，传入 `2` 时反相关条件恒真、误亮旗。现在按 Pearson 相关的取值域拒绝 `<= -1` 或 `> 1` 的阈值（保留 `(-1, 1]`，含默认 `-0.3`），以双语 `ValueError` 报错、CLI 退出 2。
+- `align`：`--lag` 过大或代理日期接近 `date.max` 时，`timedelta` / 日期加法抛出 `OverflowError`（未被 CLI 捕获，进程以「有旗标」的退出码 1 裸崩）。现在将无法表示的 lag / 后移日期转换为双语 `ValueError`，CLI 打印 `错误 error:` 并退出 2，无 traceback；有效日期与 lag 行为不变。
+- `report`：`write_report` 改为在目标目录写临时文件、`flush` + `os.fsync` 后 `os.replace` 原子替换，失败时清理临时文件并保留原有报告（修正在 `RLIMIT_FSIZE` 等写入失败下截断既有报告的问题）；新报告文件权限恢复为 `0644`，不再继承 `mkstemp` 的 `0600`。
+- `report`：`format_terminal_summary` 在未扫描到任何窗口且无旗标时，输出与 HTML 报告一致的「没有扫描到任何窗口 / no window was scanned」文案，不再误报「未亮旗 / no flags fired」；已扫描到窗口且无旗标的路径保持不变。
+
+### Changed
+
+- 版本面全部锁定 `0.4.0`：`VERSION`、`pyproject.toml`、`proxydrift.__version__`、`uv.lock`、双 README 路线图、本 CHANGELOG 与 `web/site.json` 的 `content_version` / `source_version`。
+- 双 README 与站点修正「相邻/重叠窗口自动合并」的旧表述，改为合并前复验三条件谓词的当前行为。
+- 新增 `docs/demo-results.json`，记录 0.4.0 真实运行的命令、输出与实现版本。
+
+### Added
+
+- `tests/test_divergence.py`（`test_adjacent_qualifying_windows_are_not_merged_into_failing_span`、`test_out_of_domain_corr_threshold_rejected`）、`tests/test_align.py`（`test_date_overflow_raises_value_error`）、`tests/test_cli.py`（`test_out_of_domain_corr_threshold_exits_2`、`test_oversized_lag_and_sentinel_date_exit_2`、`test_failed_report_write_preserves_previous_report`、`test_terminal_summary_matches_unmeasured_html`）：回归测试，全套 58 → 65 项。
+
+[0.4.0]: https://github.com/SuperMarioYL/proxydrift/releases/tag/v0.4.0
+
 ## [0.3.0] - 2026-11-24
 
 结论可信度修复版本：没有度量过的审计不再冒充「未亮旗」，退化阈值不再静默吞掉旗标，报告版本行回到唯一事实来源。

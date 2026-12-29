@@ -272,7 +272,9 @@ def write_report(
     written to a temporary file in the destination directory, flushed and
     fsynced, and only then moved into place with ``os.replace`` — so an
     interrupted or failed write raises while leaving any previous valid
-    report at ``path`` untouched.  The temporary file is removed on failure.
+    report at ``path`` untouched.  The temporary file is removed on failure;
+    the finished report gets the conventional 0644 mode so other users and
+    static servers can read it, matching the previous write_text path.
     """
     html_text = build_report_html(
         aligned,
@@ -298,6 +300,9 @@ def write_report(
             handle.write(html_text)
             handle.flush()
             os.fsync(handle.fileno())
+        # tempfile.mkstemp creates the file 0600; the report is a normal
+        # read-only artifact and should stay group/other readable.
+        os.chmod(temp_path, 0o644)
         os.replace(temp_path, report_path)
     except BaseException:
         temp_path.unlink(missing_ok=True)

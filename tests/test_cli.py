@@ -225,6 +225,7 @@ def test_failed_report_write_preserves_previous_report(tmp_path):
     assert html.startswith("<!doctype html>")
     assert "VALID_OLD_REPORT_2026" not in html
     assert sorted(path.name for path in tmp_path.iterdir()) == ["report.html"]
+    assert (report.stat().st_mode & 0o044) == 0o044
 
 
 def test_out_of_domain_corr_threshold_exits_2(tmp_path, capsys):

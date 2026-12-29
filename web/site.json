@@ -35,8 +35,8 @@
         "zh": "三方条件的背离亮旗"
       },
       "body": {
-        "en": "A window flags only when the proxy trend climbs above +θ (σ/day, full-series normalized), the lag-aligned outcome sinks below −θ, and their correlation drops under −0.3. Adjacent windows merge; suspect actions rank by proxy mass; every flag carries the verdict label \"correlational heuristic — not a causal verdict\".",
-        "zh": "一个窗口亮旗，当且仅当：代理趋势爬过 +θ（σ/天、全序列归一）、lag 对齐后的结果沉到 −θ 以下、两者相关系数跌破 −0.3。相邻窗口自动合并；嫌疑动作按代理体量排序；每面旗都由代码盖章「correlational heuristic — not a causal verdict」。"
+        "en": "A window flags only when the proxy trend climbs above +θ (σ/day, full-series normalized), the lag-aligned outcome sinks below −θ, and their correlation drops under −0.3. Overlapping or adjacent qualifying windows merge only when the merged span still meets that same predicate; otherwise each qualifying window is reported with its own statistics. Suspect actions rank by proxy mass; every flag carries the verdict label \"correlational heuristic — not a causal verdict\".",
+        "zh": "一个窗口亮旗，当且仅当：代理趋势爬过 +θ（σ/天、全序列归一）、lag 对齐后的结果沉到 −θ 以下、两者相关系数跌破 −0.3。相邻或重叠的合格窗口，只有在合并后的区间仍满足同一三条件谓词时才合并，否则每个合格窗口各自带着自己的统计量报出；嫌疑动作按代理体量排序；每面旗都由代码盖章「correlational heuristic — not a causal verdict」。"
       }
     },
     {
@@ -210,8 +210,8 @@
     ]
   },
   "meta": {
-    "content_version": "0.3.0",
-    "source_version": "v0.3.0",
+    "content_version": "0.4.0",
+    "source_version": "v0.4.0",
     "visual_profile": "neon-particle",
     "web_factory_ref": "03e7ec8a416f868b847d13b3023bf7d1215db767"
   }

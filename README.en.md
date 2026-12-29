@@ -44,7 +44,7 @@ corr          < −0.3    # the two move anti-correlated
 audit(proxy, outcome, lag_days=7, window=14) -> [DivergenceFlag]
 
 DivergenceFlag {
-  window: (t0, t1)             # flagged span (adjacent/overlapping windows merge)
+  window: (t0, t1)             # flagged span (merged only if it still meets the three-condition predicate)
   proxy_trend: float           # proxy slope inside the window (σ/day)
   outcome_trend: float         # lag-aligned outcome slope (σ/day)
   corr: float                  # Pearson correlation inside the window
@@ -74,7 +74,7 @@ demo_data.py ──> bundled synthetic replay (planted divergence, deterministic
 | --- | --- |
 | `streams.py` | Strict loading and validation of both CSVs; bilingual schema errors naming file, row, and column |
 | `align.py` | Shift the outcome by `lag_days`, join on daily buckets; coverage gaps surfaced explicitly |
-| `divergence.py` | Pure detection engine: windowed trends, correlation, merging, suspect ranking, verdict stamping |
+| `divergence.py` | Pure detection engine: windowed trends, correlation, predicate re-check before merging, suspect ranking, verdict stamping |
 | `report.py` | Bilingual terminal summary + self-contained HTML report (no external assets, renders offline) |
 | `llm_review.py` | One OpenAI-compatible request for the Chinese audit narrative; skips gracefully without a key |
 | `demo_data.py` | The deterministic synthetic creator-growth replay |
@@ -245,7 +245,9 @@ The honest part: hosted-tier development starts only after the second real pract
 
 <h2 id="roadmap"><img src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMyNTYzZWIiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgogIGNsYXNzPSJpY29uIGljb24tdGFibGVyIGljb25zLXRhYmxlci1vdXRsaW5lIGljb24tdGFibGVyLXJvdXRlIgo+CiAgPHBhdGggc3Ryb2tlPSJub25lIiBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTMgMTlhMiAyIDAgMSAwIDQgMGEyIDIgMCAwIDAgLTQgMCIgLz4KICA8cGF0aCBkPSJNMTkgN2EyIDIgMCAxIDAgMCAtNGEyIDIgMCAwIDAgMCA0eiIgLz4KICA8cGF0aCBkPSJNMTEgMTloNS41YTMuNSAzLjUgMCAwIDAgMCAtN2gtOGEzLjUgMy41IDAgMCAxIDAgLTdoNC41IiAvPgo8L3N2Zz4=" width="22" alt="" /> Roadmap</h2>
 
-**v0.3.0 (current)** shipped: three fixes, each reproduced before it was written down — (1) an audit whose join is shorter than one window (or whose decision days all lack an outcome observation) no longer masquerades as "no flags": it says it cannot measure and exits 2, and the HTML report no longer paints its zero-flag card green; (2) `--theta` / `--corr-threshold` set to `nan` / `inf` now fail with exit 2 instead of silently making every comparison false and printing a fake "no divergence" result; (3) the report's version line reads `proxydrift.__version__`, so a source-tree run keeps its version and an older installed distribution can no longer relabel the report. Suite 50 → 58 tests.
+**v0.4.0 (current)** shipped: flag-trust and write-safety fixes — (1) adjacent or overlapping qualifying windows merge only when the merged span still meets the three-condition predicate; otherwise each qualifying window is reported with its own statistics, so no emitted flag can violate the documented predicate; (2) `--corr-threshold` values outside Pearson's domain (`<= -1` or `> 1`) are rejected with exit 2, keeping `(-1, 1]` including the `-0.3` default; (3) oversized `--lag` and dates near `date.max` turn into the bilingual input error with exit 2 instead of an `OverflowError` traceback; (4) report writes go through a temporary file, `fsync` and an atomic replace, so a failed write preserves the previous report and a successful one gets the conventional `0644` mode; (5) the terminal summary now says "no window was scanned" for an unmeasured join, matching the HTML report instead of claiming "no flags fired". Version surfaces, both READMEs, the site and `docs/demo-results.json` are synced to 0.4.0; suite 58 → 65 tests.
+
+**v0.3.0** shipped: three fixes, each reproduced before it was written down — (1) an audit whose join is shorter than one window (or whose decision days all lack an outcome observation) no longer masquerades as "no flags": it says it cannot measure and exits 2, and the HTML report no longer paints its zero-flag card green; (2) `--theta` / `--corr-threshold` set to `nan` / `inf` now fail with exit 2 instead of silently making every comparison false and printing a fake "no divergence" result; (3) the report's version line reads `proxydrift.__version__`, so a source-tree run keeps its version and an older installed distribution can no longer relabel the report. Suite 50 → 58 tests.
 
 **v0.2.0** shipped: two crash-path fixes — a non-JSON 200 response from the LLM gateway now degrades to a graceful narrative skip instead of crashing the audit, and an unwritable `--report` path exits cleanly with code 2 instead of a raw traceback; both paths carry regression tests (50 tests total).
 
